@@ -16,6 +16,7 @@ Play: https://nice-try-game-build.vercel.app
     lib/           Sarvam calls, game rules, database
     components/    game screens
     hooks/         voice playback and recording
+    lab/           Python test lab used to stress the voice (see lab/README.md)
 
 ## Run it
     pnpm install
