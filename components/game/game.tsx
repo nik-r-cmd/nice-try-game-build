@@ -5,6 +5,7 @@ import { useCallback, useEffect, useState } from 'react'
 import useSWR from 'swr'
 import { api, ApiError, postJson } from '@/lib/client/api'
 import type { PublicMatch } from '@/lib/game/types'
+import { setDuck, setTune } from '@/lib/client/music'
 import { useVoice } from '@/hooks/use-voice'
 import { ConsoleFrame } from './console-frame'
 import { Courtroom } from './courtroom'
@@ -16,7 +17,7 @@ const STORAGE_KEY = 'nice-try-match'
 
 type MatchResponse = { match: PublicMatch }
 
-const DEFAULT_SETTINGS: LobbySettings = { names: ['', ''], language: 'en-IN', deckId: 'exes' }
+const DEFAULT_SETTINGS: LobbySettings = { names: [''], language: 'en-IN', deckId: 'exes' }
 
 export function Game() {
   const [matchId, setMatchId] = useState<string | null>(null)
@@ -86,6 +87,10 @@ export function Game() {
   }
 
   const id = match?.id
+
+  const tune = match?.status === 'finished' ? 'podium' : match && match.current.phase !== 'handoff' ? 'trial' : 'lobby'
+  useEffect(() => setTune(tune), [tune])
+  useEffect(() => setDuck(voice.speaking), [voice.speaking])
 
   return (
     <ConsoleFrame shake={shake}>

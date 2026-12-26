@@ -19,11 +19,11 @@ export function Podium({ match, onPlayAgain }: { match: PublicMatch; onPlayAgain
     <div className="flex flex-1 flex-col gap-5 px-4 py-5">
       <header className="flex flex-col items-center gap-2 text-center">
         <Bhonpu anger={20} mood="happy" size="sm" />
-        <p className="font-display text-xs uppercase">Court adjourned. Most believable liar:</p>
+        <p className="font-display text-xs uppercase">{ranked.length === 1 ? `Court adjourned. Forgiven ${winner?.score} of ${match.totalRounds}:` : 'Court adjourned. Most believable liar:'}</p>
         <h1 className="break-all font-display text-3xl font-bold uppercase leading-none text-chilli">{winner?.name}</h1>
       </header>
 
-      <ol className="flex items-end justify-center gap-3 pt-6" aria-label="Podium">
+      <ol className={cn('flex items-end justify-center gap-3 pt-6', ranked.length === 1 && 'hidden')} aria-label="Podium">
         {STEP.map(({ place, height, tone, delay }) => {
           const p = top[place - 1]
           if (!p) return null
@@ -56,7 +56,9 @@ export function Podium({ match, onPlayAgain }: { match: PublicMatch; onPlayAgain
       )}
 
       <p className="text-center text-sm leading-relaxed text-muted-foreground">
-        Points come from the room. Ties are broken by how convincing Bhonpu&apos;s lie detector found you.
+        {ranked.length === 1
+          ? 'Bring friends next time. They are harsher than the detector.'
+          : "Points come from the room. Ties are broken by how convincing Bhonpu's lie detector found you."}
       </p>
 
       <PixelButton size="lg" onClick={onPlayAgain} className="mb-3 mt-auto">

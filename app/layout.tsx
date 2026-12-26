@@ -9,7 +9,7 @@ const silkscreen = Silkscreen({ subsets: ['latin'], weight: ['400', '700'], vari
 export const metadata: Metadata = {
   title: 'Nice Try | The Desi Pixel Tribunal',
   description:
-    'A one-phone party game for 2 to 8 friends. Bhonpu the petty truck horn accuses you, you talk your way out, and the room decides: FORGIVEN or COOKED.',
+    'A one-phone party game for 1 to 8 players. Bhonpu the petty truck horn accuses you, you talk your way out, and the room decides: FORGIVEN or COOKED.',
   generator: 'v0.app',
   icons: {
     icon: [

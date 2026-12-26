@@ -1,6 +1,6 @@
 # Nice Try
 
-A one-phone party game for 2 to 8 friends. Bhonpu, a petty truck horn, accuses you out loud. You talk your way out. The room decides: forgiven or cooked.
+A one-phone party game for 1 to 8 players. Bhonpu, a petty truck horn, accuses you out loud. You talk your way out. The room decides: forgiven or cooked.
 
 Play: https://nice-try-game-build.vercel.app
 

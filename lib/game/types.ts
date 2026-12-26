@@ -11,7 +11,7 @@ export const MAX_REPLIES = 2
 export const MAX_REPLY_CHARS = 300
 export const MAX_ACCUSATION_CHARS = 150
 export const ROUNDS = 2
-export const MIN_PLAYERS = 2
+export const MIN_PLAYERS = 1
 export const MAX_PLAYERS = 8
 export const MAX_NAME_CHARS = 16
 

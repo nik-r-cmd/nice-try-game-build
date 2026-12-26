@@ -1,7 +1,8 @@
 'use client'
 
 import { Mic, Square } from 'lucide-react'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
+import { setRecording } from '@/lib/client/music'
 import { dictateAudio } from '@/lib/client/api'
 import { useRecorder } from '@/hooks/use-recorder'
 import { PixelButton } from './pixel'
@@ -28,6 +29,11 @@ export function MicButton({
       setDecoding(false)
     }
   })
+
+  useEffect(() => {
+    setRecording(recorder.recording)
+    return () => setRecording(false)
+  }, [recorder.recording])
 
   const toggle = async () => {
     if (recorder.recording) {

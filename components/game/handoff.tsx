@@ -22,6 +22,7 @@ export function Handoff({
 }) {
   const [accusing, setAccusing] = useState(false)
   const name = match.current.playerName
+  const solo = match.players.length === 1
 
   if (accusing) {
     return (
@@ -45,7 +46,7 @@ export function Handoff({
       </p>
 
       <div className="flex flex-col items-center gap-2 text-center">
-        <p className="font-display text-sm uppercase">Pass the phone to</p>
+        <p className="font-display text-sm uppercase">{solo ? 'On trial' : 'Pass the phone to'}</p>
         <h1 className="break-all font-display text-4xl font-bold uppercase leading-none text-chilli sm:text-5xl">
           {name}
         </h1>
@@ -68,14 +69,18 @@ export function Handoff({
       ) : (
         <div className="flex flex-col gap-4">
           <PixelButton size="lg" disabled={busy} onClick={() => onStart(false)}>
-            {busy ? 'Bhonpu is warming up...' : `I'm ${name}. Accuse me.`}
+            {busy ? 'Bhonpu is warming up...' : solo ? 'Accuse me' : `I'm ${name}. Accuse me.`}
           </PixelButton>
+          {!solo && (
+            <>
           <PixelButton variant="cream" disabled={busy} onClick={() => setAccusing(true)}>
             Accuse {name} first
           </PixelButton>
           <p className="text-center text-sm leading-relaxed text-muted-foreground">
             {`Not ${name}? Tap "Accuse" to feed Bhonpu a secret before you pass the phone.`}
           </p>
+            </>
+          )}
         </div>
       )}
 

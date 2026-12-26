@@ -194,6 +194,12 @@ function VerdictPanel({
         </div>
       )}
 
+      {match.players.length === 1 && verdict && verdict.odds !== null ? (
+        <PixelButton size="lg" disabled={busy || !ready} onClick={() => onVote(verdict.forgiven)}>
+          Next case
+        </PixelButton>
+      ) : (
+      <>
       <p className="text-center font-display text-sm font-bold uppercase">The room decides</p>
       <div className="relative flex gap-4">
         <PixelButton
@@ -221,6 +227,8 @@ function VerdictPanel({
           </div>
         )}
       </div>
+      </>
+      )}
     </section>
   )
 }

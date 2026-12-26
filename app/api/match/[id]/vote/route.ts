@@ -15,7 +15,9 @@ export async function POST(req: Request, ctx: { params: Promise<{ id: string }> 
         throw new GameError('wrong_phase', 409)
       }
       const player = s.players[currentPlayerIndex(s)]
-      if (forgiven) player.score += 1
+      // Playing alone there is no room, so the lie detector's verdict stands.
+      const solo = s.players.length === 1 && s.turn.verdict.odds !== null
+      if (solo ? s.turn.verdict.forgiven : forgiven) player.score += 1
       player.oddsTotal += s.turn.verdict.odds ?? 0
       s.turnIndex += 1
       if (s.turnIndex >= totalTurns(s)) s.status = 'finished'

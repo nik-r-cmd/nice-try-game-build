@@ -1,7 +1,18 @@
-import type { ReactNode } from 'react'
+'use client'
+
+import { Volume2, VolumeX } from 'lucide-react'
+import { useEffect, useState, type ReactNode } from 'react'
+import { setMuted, wakeMusic } from '@/lib/client/music'
 import { cn } from '@/lib/utils'
 
 export function ConsoleFrame({ children, shake }: { children: ReactNode; shake?: number }) {
+  const [quiet, setQuiet] = useState(false)
+
+  useEffect(() => {
+    window.addEventListener('pointerdown', wakeMusic)
+    return () => window.removeEventListener('pointerdown', wakeMusic)
+  }, [])
+
   return (
     <div className="flex min-h-dvh flex-col items-center justify-center bg-ink sm:p-6">
       <div className="flex h-dvh w-full max-w-md flex-col bg-marigold p-3 sm:h-[min(880px,calc(100dvh-3rem))] sm:p-4 sm:pixel-box">
@@ -10,6 +21,18 @@ export function ConsoleFrame({ children, shake }: { children: ReactNode; shake?:
           <span className="flex items-center gap-1.5 font-display text-[10px] uppercase text-ink">
             <span className="size-2 bg-chilli" aria-hidden="true" />
             Court in session
+            <button
+              type="button"
+              onClick={() => {
+                setMuted(!quiet)
+                setQuiet(!quiet)
+              }}
+              aria-label={quiet ? 'Turn music on' : 'Turn music off'}
+              aria-pressed={quiet}
+              className="ml-1 p-1"
+            >
+              {quiet ? <VolumeX className="size-4" /> : <Volume2 className="size-4" />}
+            </button>
           </span>
         </div>
         <main
