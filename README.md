@@ -1,26 +1,41 @@
 # Nice Try
 
-A one-phone party game for 1 to 8 players. Bhonpu, a petty truck horn, accuses you out loud. You talk your way out. The room decides: forgiven or cooked.
+A party game for 1 to 8 players. Bhonpu, a petty truck horn, accuses you out loud. You talk your way out, and you are **forgiven** or **cooked**.
 
-Play: https://nice-try-game-build.vercel.app
+**Play it:** https://nice-try-game-build.vercel.app (sound on)
 
-## Sarvam products
-- Sarvam's latest TTS model: Bhonpu's voice, with moods
-- Sarvam 105B: comebacks and friend-written accusations
-- Sarvam Translate: Hindi, Telugu and Tamil openers
-- Sarvam Prism: the lie detector
-- Dictate and Saaras: speaking your excuse, and checking flagged lines
+![Lobby, verdict and result screens](docs/screens.png)
 
-## Layout
-    app/api/       backend routes
-    lib/           Sarvam calls, game rules, database
-    components/    game screens
-    hooks/         voice playback and recording
-    lab/           Python test lab used to stress the voice (see lab/README.md)
+## How a round goes
+1. Pick a language (English, Hindi, Telugu or Tamil) and a deck.
+2. Bhonpu accuses you. A friend can also slip him a secret first.
+3. You get two replies, by voice or text, with a burning fuse.
+4. A lie detector gives its odds. With friends, the room has the final say.
+
+## Built with Sarvam
+| Product | Job |
+|---|---|
+| Sarvam's latest TTS model | Bhonpu's voice and moods |
+| Sarvam 105B | comebacks and accusations |
+| Sarvam Prism | the lie detector |
+| Dictate | speaking your excuse |
+| Saaras | transcribing lines flagged as wrong |
+| Sarvam Translate | openers in Indian languages |
+
+Made for the Sarvam Year-End Hackathon, Beta Testers track. Every "That sounded wrong" tap is saved as a lead to verify.
+
+## Code
+| Folder | What is in it |
+|---|---|
+| `app/api/`, `lib/` | backend: routes, Sarvam calls, game rules, database |
+| `components/`, `hooks/`, `app/page.tsx` | frontend: screens, voice playback, recording |
+| [`lab/`](lab/) | Python tools used to stress test the voice |
 
 ## Run it
+Needs Node, pnpm and a Postgres database.
+
     pnpm install
     cp .env.example .env.local   # fill it in; never commit it
     pnpm dev
 
-Database tables are created on the first match.
+Database tables are created on the first match. Voices are AI-generated.

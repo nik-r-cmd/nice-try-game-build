@@ -10,13 +10,8 @@ export const metadata: Metadata = {
   title: 'Nice Try | The Desi Pixel Tribunal',
   description:
     'A one-phone party game for 1 to 8 players. Bhonpu the petty truck horn accuses you, you talk your way out, and the room decides: FORGIVEN or COOKED.',
-  generator: 'v0.app',
   icons: {
-    icon: [
-      { url: '/icon-light-32x32.png', media: '(prefers-color-scheme: light)' },
-      { url: '/icon-dark-32x32.png', media: '(prefers-color-scheme: dark)' },
-      { url: '/icon.svg', type: 'image/svg+xml' },
-    ],
+    icon: '/icon.svg',
     apple: '/apple-icon.png',
   },
 }
