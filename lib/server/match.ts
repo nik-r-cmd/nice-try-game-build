@@ -73,7 +73,10 @@ export function toPublic(id: string, state: MatchState): PublicMatch {
       maxReplies: MAX_REPLIES,
       conversation: state.turn.conversation,
       lines: state.turn.lines,
-      verdict: state.turn.verdict,
+      verdict: state.turn.verdict && {
+        forgiven: state.turn.verdict.forgiven,
+        odds: state.turn.verdict.odds === null ? null : Math.round(state.turn.verdict.odds * 100),
+      },
       roast: state.turn.roast,
     },
     podium: state.status === 'finished' ? ranking(state) : null,

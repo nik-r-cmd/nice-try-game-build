@@ -1,6 +1,6 @@
 import { DECKS } from '@/lib/game/decks'
 import { MAX_REPLIES, MAX_REPLY_CHARS } from '@/lib/game/types'
-import { prismForgivenOdds } from '@/lib/sarvam'
+import { prismForgivenOdds, translate } from '@/lib/sarvam'
 import { bhonpuReply } from '@/lib/server/bhonpu'
 import { errorResponse, GameError } from '@/lib/server/errors'
 import { currentPlayerIndex, speakNewLine, toPublic, withClaim } from '@/lib/server/match'
@@ -32,10 +32,13 @@ export async function POST(req: Request, ctx: { params: Promise<{ id: string }> 
             speaker: c.speaker === 'bhonpu' ? 'Bhonpu' : 'Player',
             text: c.text || '(stayed silent)',
           })),
-        )
-        const forgiven = odds >= 0.5
+        ).catch((err) => {
+          console.error('[nice-try] lie detector failed:', err)
+          return null
+        })
+        const forgiven = odds !== null && odds >= 0.5
         s.turn.verdict = { forgiven, odds }
-        outcome = forgiven ? 'forgiven' : 'cooked'
+        outcome = odds === null ? null : forgiven ? 'forgiven' : 'cooked'
       }
 
       const reply = await bhonpuReply({
@@ -44,6 +47,10 @@ export async function POST(req: Request, ctx: { params: Promise<{ id: string }> 
         accusation,
         conversation: s.turn.conversation,
         outcome,
+      }).catch(async (err) => {
+        console.error('[nice-try] comeback failed, using a stock line:', err)
+        const stock = isFinal ? 'Enough! The room will decide your fate.' : 'Nice story. I do not believe one word. Try again.'
+        return { say: await translate(stock, s.language).catch(() => stock), mood: 'angry' as const, anger: 75, roast: null }
       })
       const line = await speakNewLine(id, reply.say, reply.mood, reply.anger, s.language)
       s.turn.conversation.push({ speaker: 'bhonpu', text: line.text })

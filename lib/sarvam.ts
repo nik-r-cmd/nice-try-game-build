@@ -12,13 +12,6 @@ export class SarvamError extends Error {
   }
 }
 
-const SPEAKERS: Record<Lang, string> = {
-  'en-IN': 'aparna_en_companion',
-  'hi-IN': 'shubh_hi_stories_mixed',
-  'te-IN': 'kavitha_te_narration',
-  'ta-IN': 'gokul_ta_narration',
-}
-
 export const LANGUAGE_NAMES: Record<Lang, string> = {
   'en-IN': 'Indian English',
   'hi-IN': 'Hindi',
@@ -54,6 +47,16 @@ async function request<T>(path: string, init: { json?: unknown; form?: FormData 
   return (await res.json()) as T
 }
 
+function speakerFor(lang: Lang) {
+  try {
+    const voices = JSON.parse(process.env.VOICES ?? '{}')
+    if (typeof voices?.[lang] === 'string') return voices[lang] as string
+  } catch {
+    console.error('[nice-try] VOICES is not valid JSON')
+  }
+  return process.env.SARVAM_TTS_SPEAKER || undefined
+}
+
 let moodTagsCache: Partial<Record<Mood, string>> | null = null
 function moodTag(mood: Mood) {
   if (!moodTagsCache) {
@@ -74,7 +77,7 @@ export async function textToSpeech(line: string, mood: Mood, lang: Lang) {
   const text = (tag ? `${tag} ${line}` : line).slice(0, 500)
   const data = await request<{ audios?: string[]; request_id?: string }>(
     '/text-to-speech',
-    { json: { text, language_code: lang, model: process.env.SARVAM_TTS_MODEL, speaker: SPEAKERS[lang] } },
+    { json: { text, language_code: lang, model: process.env.SARVAM_TTS_MODEL, speaker: speakerFor(lang) } },
     45_000,
   )
   const audio = data.audios?.[0]
@@ -113,8 +116,19 @@ export async function dictate(file: Blob, lang: Lang) {
   const form = new FormData()
   form.append('file', new File([file], `reply.${ext}`, { type: baseType }))
   form.append('language_code', lang)
-  const data = await request<{ text?: string; transcript?: string }>('/v2/dictate', { form }, 30_000)
-  return (data.text ?? data.transcript ?? '').trim()
+  try {
+    const data = await request<{ text?: string; transcript?: string }>('/v2/dictate', { form }, 30_000)
+    const text = (data.text ?? data.transcript ?? '').trim()
+    if (text) return text
+  } catch (err) {
+    console.error('[nice-try] dictate failed, trying speech-to-text:', err)
+  }
+  const stt = new FormData()
+  stt.append('file', new File([file], `reply.${ext}`, { type: baseType }))
+  stt.append('model', 'saaras:v4')
+  stt.append('language_code', lang)
+  const data = await request<{ transcript?: string }>('/speech-to-text', { form: stt }, 30_000)
+  return (data.transcript ?? '').trim()
 }
 
 export async function chat(content: string) {

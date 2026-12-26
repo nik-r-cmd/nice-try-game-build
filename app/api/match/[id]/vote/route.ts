@@ -16,7 +16,7 @@ export async function POST(req: Request, ctx: { params: Promise<{ id: string }> 
       }
       const player = s.players[currentPlayerIndex(s)]
       if (forgiven) player.score += 1
-      player.oddsTotal += s.turn.verdict.odds
+      player.oddsTotal += s.turn.verdict.odds ?? 0
       s.turnIndex += 1
       if (s.turnIndex >= totalTurns(s)) s.status = 'finished'
       s.turn = freshTurn()

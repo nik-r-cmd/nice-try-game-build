@@ -39,7 +39,7 @@ export interface TurnState {
   replies: number
   dictations: number
   accuseAttempts: number
-  verdict: { forgiven: boolean; odds: number } | null
+  verdict: { forgiven: boolean; odds: number | null } | null
   roast: string | null
 }
 

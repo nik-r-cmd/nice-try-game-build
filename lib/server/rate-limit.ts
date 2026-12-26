@@ -1,5 +1,6 @@
 import { and, count, eq, gt, inArray, sql } from 'drizzle-orm'
 import { db } from '@/lib/db'
+import { ensureSchema } from '@/lib/db/ensure'
 import { usageEvents } from '@/lib/db/schema'
 import { GameError } from './errors'
 
@@ -8,6 +9,7 @@ const MATCH_WINDOW_MINUTES = 10
 const TURNS_PER_DAY = 60
 
 export async function consumeMatchSlot(visitor: { id: string; ipKey: string }) {
+  await ensureSchema()
   const since = sql`now() - make_interval(mins => ${MATCH_WINDOW_MINUTES})`
   const rows = await db
     .select({ key: usageEvents.visitorId, n: count() })

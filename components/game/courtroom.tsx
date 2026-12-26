@@ -172,7 +172,7 @@ function VerdictPanel({
   return (
     <section className="mt-auto flex flex-col gap-4 pb-2" aria-labelledby="verdict-heading">
       {verdict && ready && (
-        <div className="flex flex-col items-center gap-2">
+        <div className="flex flex-col items-center gap-4">
           <p id="verdict-heading" className="font-display text-xs uppercase">
             {"Bhonpu's lie detector says"}
           </p>
@@ -182,7 +182,9 @@ function VerdictPanel({
               verdict.forgiven ? 'bg-teal text-cream' : 'bg-chilli text-cream',
             )}
           >
-            {verdict.forgiven ? 'Forgiven' : 'Cooked'} · {verdict.odds}%
+            {verdict.odds === null
+              ? 'Detector broke. You decide'
+              : `${verdict.forgiven ? 'Forgiven' : 'Cooked'} · ${verdict.odds}%`}
           </div>
           {match.current.roast && (
             <p className="animate-pop-in text-pretty text-center text-base italic leading-relaxed">

@@ -35,38 +35,25 @@ export function useVoice(): Voice {
     (src: string) =>
       new Promise<void>((resolve) => {
         finishRef.current?.()
-        const audio = new Audio(src)
-        let raf = 0
-        let analyser: AnalyserNode | null = null
-        let done = false
         const ctx = ctxRef.current
-        if (ctx && ctx.state === 'running') {
-          try {
-            const source = ctx.createMediaElementSource(audio)
-            analyser = ctx.createAnalyser()
-            analyser.fftSize = 256
-            source.connect(analyser)
-            analyser.connect(ctx.destination)
-          } catch {
-            analyser = null
-          }
-        }
         const samples = new Uint8Array(128)
+        let analyser: AnalyserNode | null = null
+        let source: AudioBufferSourceNode | null = null
+        let element: HTMLAudioElement | null = null
+        let raf = 0
+        let done = false
         let last: MouthOpen = 0
-        let fakeTick = 0
+        let frame = 0
+
         const tick = () => {
           let level: number
           if (analyser) {
             analyser.getByteTimeDomainData(samples)
             let sum = 0
-            for (const v of samples) {
-              const d = (v - 128) / 128
-              sum += d * d
-            }
+            for (const v of samples) sum += ((v - 128) / 128) ** 2
             level = Math.sqrt(sum / samples.length) * 5
           } else {
-            fakeTick += 1
-            level = fakeTick % 8 < 4 ? 0.6 : 0.1
+            level = frame++ % 8 < 4 ? 0.6 : 0.1
           }
           const next: MouthOpen = level < 0.12 ? 0 : level < 0.4 ? 1 : 2
           if (next !== last) {
@@ -79,22 +66,51 @@ export function useVoice(): Voice {
           if (done) return
           done = true
           cancelAnimationFrame(raf)
-          audio.pause()
+          try {
+            source?.stop()
+          } catch {}
+          element?.pause()
           finishRef.current = null
           setMouth(0)
           setSpeaking(false)
           resolve()
         }
+        const playElement = () => {
+          element = new Audio(src)
+          element.onended = finish
+          element.onerror = finish
+          element.play().then(() => {
+            raf = requestAnimationFrame(tick)
+          }, finish)
+        }
+
         finishRef.current = finish
-        audio.onended = finish
-        audio.onerror = finish
         setSpeaking(true)
-        audio
-          .play()
-          .then(() => {
+        if (!ctx || ctx.state !== 'running') {
+          playElement()
+          return
+        }
+        fetch(src)
+          .then((res) => {
+            if (!res.ok) throw new Error(`audio ${res.status}`)
+            return res.arrayBuffer()
+          })
+          .then((bytes) => ctx.decodeAudioData(bytes))
+          .then((buffer) => {
+            if (done) return
+            source = ctx.createBufferSource()
+            source.buffer = buffer
+            analyser = ctx.createAnalyser()
+            analyser.fftSize = 256
+            source.connect(analyser)
+            analyser.connect(ctx.destination)
+            source.onended = finish
+            source.start()
             raf = requestAnimationFrame(tick)
           })
-          .catch(finish)
+          .catch(() => {
+            if (!done) playElement()
+          })
       }),
     [],
   )
