@@ -1,0 +1,139 @@
+'use client'
+
+import { X } from 'lucide-react'
+import { useCallback, useEffect, useState } from 'react'
+import useSWR from 'swr'
+import { api, ApiError, postJson } from '@/lib/client/api'
+import type { PublicMatch } from '@/lib/game/types'
+import { useVoice } from '@/hooks/use-voice'
+import { ConsoleFrame } from './console-frame'
+import { Courtroom } from './courtroom'
+import { Handoff } from './handoff'
+import { Lobby, type LobbySettings } from './lobby'
+import { Podium } from './podium'
+
+const STORAGE_KEY = 'nice-try-match'
+
+type MatchResponse = { match: PublicMatch }
+
+const DEFAULT_SETTINGS: LobbySettings = { names: ['', ''], language: 'en-IN', deckId: 'exes' }
+
+export function Game() {
+  const [matchId, setMatchId] = useState<string | null>(null)
+  const [settings, setSettings] = useState<LobbySettings>(DEFAULT_SETTINGS)
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState<string | null>(null)
+  const [shake, setShake] = useState(0)
+  const voice = useVoice()
+
+  useEffect(() => {
+    setMatchId(sessionStorage.getItem(STORAGE_KEY))
+  }, [])
+
+  const { data, mutate } = useSWR<MatchResponse>(matchId ? `/api/match/${matchId}` : null, (url: string) => api(url), {
+    revalidateOnFocus: false,
+    shouldRetryOnError: false,
+    onError: (err) => {
+      if (err instanceof ApiError && (err.status === 404 || err.code === 'not_found')) {
+        sessionStorage.removeItem(STORAGE_KEY)
+        setMatchId(null)
+      }
+    },
+  })
+  const match = data?.match
+
+  const run = useCallback(
+    async (action: () => Promise<MatchResponse>) => {
+      setBusy(true)
+      setError(null)
+      try {
+        const res = await action()
+        await mutate(res, { revalidate: false })
+        return true
+      } catch (err) {
+        setError(err instanceof Error ? err.message : 'My horn choked on that one. Give it another go.')
+        return false
+      } finally {
+        setBusy(false)
+      }
+    },
+    [mutate],
+  )
+
+  const startMatch = async (next: LobbySettings) => {
+    voice.unlock()
+    setSettings(next)
+    setBusy(true)
+    setError(null)
+    try {
+      const res = await postJson('/api/match', next)
+      sessionStorage.setItem(STORAGE_KEY, res.match.id)
+      setMatchId(res.match.id)
+      await mutate(res, { revalidate: false })
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'My horn choked on that one.')
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  const playAgain = () => {
+    voice.stop()
+    if (match) setSettings((s) => ({ ...s, names: match.players.map((p) => p.name) }))
+    sessionStorage.removeItem(STORAGE_KEY)
+    setMatchId(null)
+    setError(null)
+  }
+
+  const id = match?.id
+
+  return (
+    <ConsoleFrame shake={shake}>
+      {error && (
+        <div role="alert" className="sticky top-0 z-20 flex items-start gap-3 bg-ink px-4 py-3 text-cream">
+          <p className="flex-1 text-base leading-relaxed">
+            <span className="font-display text-xs font-bold uppercase text-marigold">Bhonpu says: </span>
+            {error}
+          </p>
+          <button type="button" onClick={() => setError(null)} aria-label="Dismiss message" className="p-1">
+            <X className="size-4" aria-hidden="true" />
+          </button>
+        </div>
+      )}
+
+      {matchId && !match ? (
+        <p className="m-auto animate-blink font-display text-sm uppercase">Loading the courtroom...</p>
+      ) : !match ? (
+        <Lobby initial={settings} busy={busy} onStart={startMatch} />
+      ) : match.status === 'finished' ? (
+        <Podium match={match} onPlayAgain={playAgain} />
+      ) : match.current.phase === 'handoff' ? (
+        <Handoff
+          key={`h-${match.turnNumber}`}
+          match={match}
+          busy={busy}
+          onError={setError}
+          onStart={(useAccusation) => {
+            voice.unlock()
+            run(() => postJson(`/api/match/${id}/start`, { useAccusation }))
+          }}
+          onAccuse={(text) => run(() => postJson(`/api/match/${id}/accuse`, { text }))}
+        />
+      ) : (
+        <Courtroom
+          key={`c-${match.turnNumber}`}
+          match={match}
+          voice={voice}
+          busy={busy}
+          onError={setError}
+          onReply={(text) => run(() => postJson(`/api/match/${id}/reply`, { text }))}
+          onVote={(forgiven) => {
+            setShake((s) => s + 1)
+            run(() => postJson(`/api/match/${id}/vote`, { forgiven }))
+          }}
+          onFlag={(lineId) => run(() => postJson(`/api/match/${id}/flag`, { lineId }))}
+        />
+      )}
+    </ConsoleFrame>
+  )
+}

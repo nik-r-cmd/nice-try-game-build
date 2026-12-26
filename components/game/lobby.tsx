@@ -1,0 +1,151 @@
+'use client'
+
+import { Plus, X } from 'lucide-react'
+import { useState } from 'react'
+import { cn } from '@/lib/utils'
+import { DECK_LABELS, LANGUAGE_LABELS } from '@/lib/game/deck-names'
+import { DECK_IDS, LANGUAGES, MAX_NAME_CHARS, MAX_PLAYERS, MIN_PLAYERS, type DeckId, type Lang } from '@/lib/game/types'
+import { Bhonpu } from './bhonpu'
+import { PixelButton } from './pixel'
+
+export interface LobbySettings {
+  names: string[]
+  language: Lang
+  deckId: DeckId
+}
+
+export function Lobby({
+  initial,
+  busy,
+  onStart,
+}: {
+  initial: LobbySettings
+  busy: boolean
+  onStart: (settings: LobbySettings) => void
+}) {
+  const [names, setNames] = useState(initial.names)
+  const [language, setLanguage] = useState<Lang>(initial.language)
+  const [deckId, setDeckId] = useState<DeckId>(initial.deckId)
+
+  const cleaned = names.map((n) => n.trim()).filter(Boolean)
+  const duplicate = new Set(cleaned.map((n) => n.toLowerCase())).size !== cleaned.length
+  const ready = cleaned.length >= MIN_PLAYERS && !duplicate
+
+  return (
+    <div className="flex flex-col gap-6 px-4 py-5">
+      <header className="flex flex-col items-center gap-3 text-center">
+        <Bhonpu anger={35} mood="happy" size="md" />
+        <h1 className="font-display text-3xl font-bold uppercase leading-none text-chilli sm:text-4xl">Nice Try</h1>
+        <p className="text-pretty text-base leading-relaxed">
+          {"I'm Bhonpu, the pettiest horn in India. I accuse. You talk your way out. The room decides: "}
+          <span className="font-bold text-teal">FORGIVEN</span> or <span className="font-bold text-chilli">COOKED</span>.
+        </p>
+      </header>
+
+      <section className="flex flex-col gap-3" aria-labelledby="players-heading">
+        <h2 id="players-heading" className="font-display text-sm font-bold uppercase">
+          The accused ({cleaned.length}/{MAX_PLAYERS})
+        </h2>
+        <ul className="flex flex-col gap-3">
+          {names.map((name, i) => (
+            <li key={i} className="flex items-center gap-3">
+              <label className="sr-only" htmlFor={`player-${i}`}>
+                Player {i + 1} name
+              </label>
+              <input
+                id={`player-${i}`}
+                value={name}
+                maxLength={MAX_NAME_CHARS}
+                autoComplete="off"
+                placeholder={`Player ${i + 1}`}
+                onChange={(e) => setNames(names.map((n, j) => (j === i ? e.target.value : n)))}
+                className="pixel-box min-w-0 flex-1 bg-muted px-3 py-2 text-base text-ink placeholder:text-muted-foreground focus:outline-4 focus:outline-teal"
+              />
+              {names.length > MIN_PLAYERS && (
+                <button
+                  type="button"
+                  onClick={() => setNames(names.filter((_, j) => j !== i))}
+                  className="pixel-box flex size-9 shrink-0 items-center justify-center bg-cream text-ink focus-visible:outline-4 focus-visible:outline-teal"
+                  aria-label={`Remove ${name || `player ${i + 1}`}`}
+                >
+                  <X className="size-4" aria-hidden="true" />
+                </button>
+              )}
+            </li>
+          ))}
+        </ul>
+        {names.length < MAX_PLAYERS && (
+          <PixelButton
+            variant="cream"
+            size="sm"
+            onClick={() => setNames([...names, ''])}
+            className="mt-1 flex items-center justify-center gap-2 self-start"
+          >
+            <Plus className="size-4" aria-hidden="true" /> Add suspect
+          </PixelButton>
+        )}
+        {duplicate && <p className="text-sm text-chilli">Two people with one name? Suspicious. Make them unique.</p>}
+      </section>
+
+      <fieldset className="flex flex-col gap-3">
+        <legend className="mb-3 font-display text-sm font-bold uppercase">Court language</legend>
+        <div className="grid grid-cols-4 gap-3">
+          {LANGUAGES.map((lang) => (
+            <label
+              key={lang}
+              className={cn(
+                'pixel-box flex cursor-pointer items-center justify-center px-1 py-2 text-center text-sm has-[:focus-visible]:outline-4 has-[:focus-visible]:outline-teal',
+                language === lang ? 'bg-ink text-cream' : 'bg-cream text-ink',
+              )}
+            >
+              <input
+                type="radio"
+                name="language"
+                value={lang}
+                checked={language === lang}
+                onChange={() => setLanguage(lang)}
+                className="sr-only"
+              />
+              {LANGUAGE_LABELS[lang]}
+            </label>
+          ))}
+        </div>
+      </fieldset>
+
+      <fieldset className="flex flex-col gap-3">
+        <legend className="mb-3 font-display text-sm font-bold uppercase">Pick the deck</legend>
+        <div className="grid grid-cols-2 gap-4">
+          {DECK_IDS.map((id) => (
+            <label
+              key={id}
+              className={cn(
+                'pixel-box flex cursor-pointer flex-col gap-1 px-3 py-2.5 has-[:focus-visible]:outline-4 has-[:focus-visible]:outline-teal',
+                deckId === id ? 'bg-marigold text-ink' : 'bg-cream text-ink',
+              )}
+            >
+              <input
+                type="radio"
+                name="deck"
+                value={id}
+                checked={deckId === id}
+                onChange={() => setDeckId(id)}
+                className="sr-only"
+              />
+              <span className="font-display text-xs font-bold uppercase leading-snug">{DECK_LABELS[id].name}</span>
+              <span className="text-sm leading-snug">{DECK_LABELS[id].tagline}</span>
+            </label>
+          ))}
+        </div>
+      </fieldset>
+
+      <PixelButton
+        size="lg"
+        disabled={!ready || busy}
+        onClick={() => onStart({ names: cleaned, language, deckId })}
+        className="mb-3 mt-1"
+      >
+        {busy ? 'Summoning Bhonpu...' : 'Open the court'}
+      </PixelButton>
+    </div>
+  )
+}
