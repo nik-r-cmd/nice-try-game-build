@@ -12,6 +12,7 @@ import { Courtroom } from './courtroom'
 import { Handoff } from './handoff'
 import { Lobby, type LobbySettings } from './lobby'
 import { PixelButton } from './pixel'
+import { HowToPlay } from './how-to-play'
 import { Podium } from './podium'
 
 const STORAGE_KEY = 'nice-try-match'
@@ -28,6 +29,22 @@ export function Game() {
   const [shake, setShake] = useState(0)
   const voice = useVoice()
   const [leaving, setLeaving] = useState(false)
+  const [guide, setGuide] = useState(false)
+
+  useEffect(() => {
+    try {
+      if (!localStorage.getItem('nice-try:seen-guide')) setGuide(true)
+    } catch {
+      setGuide(true)
+    }
+  }, [])
+
+  const closeGuide = () => {
+    setGuide(false)
+    try {
+      localStorage.setItem('nice-try:seen-guide', '1')
+    } catch {}
+  }
 
   useEffect(() => {
     setMatchId(sessionStorage.getItem(STORAGE_KEY))
@@ -112,6 +129,8 @@ export function Game() {
         </div>
       )}
 
+      {guide && <HowToPlay onClose={closeGuide} />}
+
       {leaving && (
         <div role="alertdialog" aria-labelledby="leave-heading" className="absolute inset-0 z-30 flex flex-col justify-center gap-4 bg-cream px-6">
           <h2 id="leave-heading" className="text-center font-display text-xl font-bold uppercase text-chilli">
@@ -130,7 +149,7 @@ export function Game() {
       {matchId && !match ? (
         <p className="m-auto animate-blink font-display text-sm uppercase">Loading the courtroom...</p>
       ) : !match ? (
-        <Lobby initial={settings} busy={busy} onStart={startMatch} />
+        <Lobby onHelp={() => setGuide(true)} initial={settings} busy={busy} onStart={startMatch} />
       ) : match.status === 'finished' ? (
         <Podium match={match} onPlayAgain={playAgain} />
       ) : match.current.phase === 'handoff' ? (

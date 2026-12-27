@@ -68,6 +68,7 @@ export function Handoff({
         </div>
       ) : (
         <div className="flex flex-col gap-4">
+          <p className="text-center text-sm">Tap the button, listen to the accusation, then defend yourself.</p>
           <PixelButton size="lg" disabled={busy} onClick={() => onStart(false)}>
             {busy ? 'Bhonpu is warming up...' : solo ? 'Accuse me' : `I'm ${name}. Accuse me.`}
           </PixelButton>

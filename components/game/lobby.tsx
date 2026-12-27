@@ -16,10 +16,12 @@ export interface LobbySettings {
 }
 
 export function Lobby({
+  onHelp,
   initial,
   busy,
   onStart,
 }: {
+  onHelp: () => void
   initial: LobbySettings
   busy: boolean
   onStart: (settings: LobbySettings) => void
@@ -46,6 +48,9 @@ export function Lobby({
           {"I'm Bhonpu, the pettiest horn in India. I accuse. You talk your way out. "}
           <span className="font-bold text-teal">FORGIVEN</span> or <span className="font-bold text-chilli">COOKED</span>?
         </p>
+        <button type="button" onClick={onHelp} className="self-start font-display text-xs uppercase underline underline-offset-4">
+          How to play
+        </button>
       </header>
 
       <fieldset className="flex flex-col gap-3">

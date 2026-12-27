@@ -129,6 +129,15 @@ export function Courtroom({
         <VerdictPanel match={match} ready={ready || !voice.speaking} busy={busy} onVote={onVote} />
       ) : (
         <div className="mt-auto flex flex-col gap-3">
+          <p className="text-center text-sm font-bold" role="status">
+            {!ready
+              ? 'Listen to Bhonpu...'
+              : micActive
+                ? 'Say your excuse, then tap Stop'
+                : text
+                  ? 'Now hit the red button'
+                  : 'Your turn: tap Speak or type your excuse'}
+          </p>
           <FuseTimer key={current.replies} seconds={REPLY_SECONDS} running={ready && !busy && !micActive} onExpire={submit} />
           <label htmlFor="reply" className="sr-only">
             Your excuse
