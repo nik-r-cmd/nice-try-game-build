@@ -7,10 +7,12 @@ A party game for 1 to 8 players. Bhonpu, a petty truck horn, accuses you out lou
 ![Lobby, verdict and result screens](docs/screens.png)
 
 ## How a round goes
-1. Pick a language (English, Hindi, Telugu or Tamil) and a deck.
-2. Bhonpu accuses you. A friend can also slip him a secret first.
-3. You get two replies, by voice or text, with a burning fuse.
+1. Pick a language (English, Hindi, Telugu or Tamil), add 1 to 8 names, then pick a deck.
+2. Bhonpu honks and accuses you. A friend can also slip him a secret first.
+3. You get two replies, by voice or text, on a 25 second fuse. It pauses while you speak.
 4. A lie detector gives its odds. With friends, the room has the final say.
+
+A How to play card explains this in the game.
 
 ## Built with Sarvam
 | Product | Job |
