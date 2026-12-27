@@ -1,6 +1,6 @@
 'use client'
 
-import { Flag } from 'lucide-react'
+import { Flag, Volume2 } from 'lucide-react'
 import { useEffect, useRef, useState, type KeyboardEvent } from 'react'
 import { cn } from '@/lib/utils'
 import { MAX_REPLY_CHARS, type PublicMatch } from '@/lib/game/types'
@@ -34,6 +34,7 @@ export function Courtroom({
   const [text, setText] = useState('')
   const [readyLineId, setReadyLineId] = useState<string | null>(null)
   const ready = !!line && readyLineId === line.id
+  const [micActive, setMicActive] = useState(false)
   const playedRef = useRef<string | null>(null)
   const { play } = voice
 
@@ -49,7 +50,7 @@ export function Courtroom({
   }, [line, play])
 
   const submit = () => {
-    if (busy) return
+    if (busy || micActive) return
     voice.stop()
     onReply(text.trim())
     setText('')
@@ -92,7 +93,18 @@ export function Courtroom({
             {line.text}
           </p>
           {line.hasAudio && (
-            <div className="mt-2 flex justify-end">
+            <div className="mt-2 flex items-center justify-between">
+              <button
+                type="button"
+                disabled={micActive}
+                onClick={() => {
+                  voice.unlock()
+                  play(`/api/audio/${line.id}`).then(() => setReadyLineId(line.id))
+                }}
+                className="flex items-center gap-1 text-xs underline underline-offset-2"
+              >
+                <Volume2 className="size-3" aria-hidden="true" /> Say it again
+              </button>
               <button
                 type="button"
                 disabled={flagged}
@@ -117,7 +129,7 @@ export function Courtroom({
         <VerdictPanel match={match} ready={ready || !voice.speaking} busy={busy} onVote={onVote} />
       ) : (
         <div className="mt-auto flex flex-col gap-3">
-          <FuseTimer key={current.replies} seconds={REPLY_SECONDS} running={ready && !busy} onExpire={submit} />
+          <FuseTimer key={current.replies} seconds={REPLY_SECONDS} running={ready && !busy && !micActive} onExpire={submit} />
           <label htmlFor="reply" className="sr-only">
             Your excuse
           </label>
@@ -132,14 +144,20 @@ export function Courtroom({
             placeholder={busy ? 'Bhonpu is fuming...' : 'Talk your way out...'}
             className="pixel-box resize-none bg-muted px-3 py-2 text-base leading-relaxed text-ink placeholder:text-muted-foreground focus:outline-4 focus:outline-teal disabled:opacity-60"
           />
+          <p className="-mt-2 text-right text-xs text-muted-foreground">
+            {micActive ? 'Fuse paused while you speak' : `${text.length}/${MAX_REPLY_CHARS}`}
+          </p>
           <div className="flex items-center gap-4 pb-2">
+            <div onPointerDownCapture={voice.stop}>
             <MicButton
               matchId={match.id}
               disabled={busy}
               onText={(t) => setText((prev) => `${prev} ${t}`.trim().slice(0, MAX_REPLY_CHARS))}
               onError={onError}
+              onActive={setMicActive}
             />
-            <PixelButton onClick={submit} disabled={busy} className="flex-1">
+            </div>
+            <PixelButton onClick={submit} disabled={busy || micActive} className="flex-1">
               {busy ? 'Honk pending...' : current.replies + 1 === current.maxReplies ? 'Final excuse' : 'Defend'}
             </PixelButton>
           </div>

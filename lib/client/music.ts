@@ -1,4 +1,6 @@
 // An original chiptune loop made in the browser, so there is nothing to license.
+import { audioContext, audioMode } from './audio-context'
+
 export type Tune = 'lobby' | 'trial' | 'podium'
 
 const _ = undefined
@@ -60,7 +62,9 @@ function volume() {
 /** Browsers only allow sound after a tap, so call this from one. */
 export function wakeMusic() {
   if (!ctx) {
-    ctx = new AudioContext()
+    ctx = audioContext()
+    if (!ctx) return
+    audioMode('playback')
     out = ctx.createGain()
     out.gain.value = 0
     out.connect(ctx.destination)

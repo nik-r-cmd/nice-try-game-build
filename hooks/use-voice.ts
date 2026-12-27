@@ -1,6 +1,7 @@
 'use client'
 
 import { useCallback, useEffect, useRef, useState } from 'react'
+import { audioContext } from '@/lib/client/audio-context'
 
 export type MouthOpen = 0 | 1 | 2
 
@@ -19,11 +20,7 @@ export function useVoice(): Voice {
   const [speaking, setSpeaking] = useState(false)
 
   const unlock = useCallback(() => {
-    if (!ctxRef.current) {
-      const Ctor =
-        window.AudioContext ?? (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext
-      if (Ctor) ctxRef.current = new Ctor()
-    }
+    ctxRef.current = audioContext()
     ctxRef.current?.resume().catch(() => {})
   }, [])
 
@@ -86,11 +83,16 @@ export function useVoice(): Voice {
 
         finishRef.current = finish
         setSpeaking(true)
-        if (!ctx || ctx.state !== 'running') {
+        if (!ctx) {
           playElement()
           return
         }
-        fetch(src)
+        // the phone may have paused audio after using the mic: try to wake it first
+        Promise.race([ctx.resume(), new Promise((r) => setTimeout(r, 600))])
+          .then(() => {
+            if (ctx.state !== 'running') throw new Error('audio paused')
+            return fetch(src)
+          })
           .then((res) => {
             if (!res.ok) throw new Error(`audio ${res.status}`)
             return res.arrayBuffer()

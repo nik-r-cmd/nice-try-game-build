@@ -12,11 +12,14 @@ export function MicButton({
   disabled,
   onText,
   onError,
+  onActive,
 }: {
   matchId: string
   disabled?: boolean
   onText: (text: string) => void
   onError: (message: string) => void
+  /** true while recording or transcribing */
+  onActive?: (active: boolean) => void
 }) {
   const [decoding, setDecoding] = useState(false)
   const recorder = useRecorder(async (blob) => {
@@ -34,6 +37,11 @@ export function MicButton({
     setRecording(recorder.recording)
     return () => setRecording(false)
   }, [recorder.recording])
+
+  const active = recorder.recording || decoding
+  useEffect(() => {
+    onActive?.(active)
+  }, [active, onActive])
 
   const toggle = async () => {
     if (recorder.recording) {

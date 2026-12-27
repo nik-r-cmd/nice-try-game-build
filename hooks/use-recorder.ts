@@ -1,9 +1,10 @@
 'use client'
 
 import { useCallback, useEffect, useRef, useState } from 'react'
+import { audioMode } from '@/lib/client/audio-context'
 
 const MIME_CANDIDATES = ['audio/webm;codecs=opus', 'audio/webm', 'audio/mp4', 'audio/ogg;codecs=opus']
-const MAX_RECORDING_MS = 15_000
+const MAX_RECORDING_MS = 28_000
 
 export function useRecorder(onRecorded: (blob: Blob) => void) {
   const [recording, setRecording] = useState(false)
@@ -22,7 +23,11 @@ export function useRecorder(onRecorded: (blob: Blob) => void) {
 
   const start = useCallback(async () => {
     if (recRef.current?.state === 'recording') return
-    const stream = await navigator.mediaDevices.getUserMedia({ audio: true })
+    audioMode('play-and-record')
+    const stream = await navigator.mediaDevices.getUserMedia({ audio: true }).catch((err) => {
+      audioMode('playback')
+      throw err
+    })
     const mime = MIME_CANDIDATES.find((m) => MediaRecorder.isTypeSupported(m))
     const rec = new MediaRecorder(stream, mime ? { mimeType: mime } : undefined)
     const chunks: Blob[] = []
@@ -32,6 +37,7 @@ export function useRecorder(onRecorded: (blob: Blob) => void) {
     }
     rec.onstop = () => {
       stream.getTracks().forEach((t) => t.stop())
+      audioMode('playback')
       recRef.current = null
       setRecording(false)
       if (discardRef.current || chunks.length === 0) return

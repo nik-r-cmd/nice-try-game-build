@@ -71,6 +71,8 @@ ${transcript(opts.conversation)}
 Your task: ${task}`
 
   const raw = await chat(content)
+    .then((r) => r || chat(content))
+    .catch(() => chat(content))
   const parsed = extractJson(raw)
   if (!parsed || typeof parsed.say !== 'string' || !parsed.say.trim()) {
     const fallback = clampLine(raw.replace(/[{}"]/g, ''))

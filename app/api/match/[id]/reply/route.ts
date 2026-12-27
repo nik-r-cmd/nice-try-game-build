@@ -49,7 +49,15 @@ export async function POST(req: Request, ctx: { params: Promise<{ id: string }> 
         outcome,
       }).catch(async (err) => {
         console.error('[nice-try] comeback failed, using a stock line:', err)
-        const stock = isFinal ? 'Enough! The room will decide your fate.' : 'Nice story. I do not believe one word. Try again.'
+        const stocks = isFinal
+          ? ['Enough! The room will decide your fate.', 'I have heard enough. Friends, judge this one.']
+          : [
+              'Nice story. I do not believe one word. Try again.',
+              'Interesting. Very interesting. Very fake. Once more.',
+              'My horn is itching. That means you are lying. Explain.',
+              'Is that the best you have? Give me another one.',
+            ]
+        const stock = stocks[Math.floor(Math.random() * stocks.length)]
         return { say: await translate(stock, s.language).catch(() => stock), mood: 'angry' as const, anger: 75, roast: null }
       })
       const line = await speakNewLine(id, reply.say, reply.mood, reply.anger, s.language)

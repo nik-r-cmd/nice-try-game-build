@@ -134,8 +134,9 @@ export async function dictate(file: Blob, lang: Lang) {
 export async function chat(content: string) {
   const data = await request<{ choices?: { message?: { content?: string | null } }[] }>(
     '/v1/chat/completions',
-    { json: { model: 'sarvam-105b', messages: [{ role: 'user', content }] } },
-    60_000,
+    // reasoning is on by default, which is slow and can leave the reply empty
+    { json: { model: 'sarvam-105b', messages: [{ role: 'user', content }], reasoning_effort: null, max_tokens: 400 } },
+    20_000,
   )
   const text = data.choices?.[0]?.message?.content ?? ''
   return text.replace(/<think>[\s\S]*?<\/think>/g, '').trim()
