@@ -95,3 +95,34 @@ export function setRecording(value: boolean) {
   recording = value
   volume()
 }
+
+/** A two-tone truck horn: "paa-paaam". */
+export function honk(long = false) {
+  wakeMusic()
+  if (!ctx || muted) return
+  const start = ctx.currentTime + 0.02
+  const blasts: [number, number, number][] = long
+    ? [[0, 0.18, 1], [0.22, 0.18, 1], [0.44, 0.6, 0.84]]
+    : [[0, 0.14, 1], [0.18, 0.34, 0.84]]
+  const filter = ctx.createBiquadFilter()
+  filter.type = 'lowpass'
+  filter.frequency.value = 2600
+  filter.connect(ctx.destination)
+  for (const [at, length, pitch] of blasts) {
+    const gain = ctx.createGain()
+    gain.gain.setValueAtTime(0.001, start + at)
+    gain.gain.exponentialRampToValueAtTime(0.11, start + at + 0.02)
+    gain.gain.setValueAtTime(0.11, start + at + length - 0.04)
+    gain.gain.exponentialRampToValueAtTime(0.001, start + at + length)
+    gain.connect(filter)
+    // two reeds a third apart, plus a slightly detuned one for the rasp
+    for (const freq of [311, 392, 314]) {
+      const o = ctx.createOscillator()
+      o.type = 'sawtooth'
+      o.frequency.value = freq * pitch
+      o.connect(gain)
+      o.start(start + at)
+      o.stop(start + at + length)
+    }
+  }
+}

@@ -2,6 +2,7 @@
 
 import { Flag, Volume2 } from 'lucide-react'
 import { useEffect, useRef, useState, type KeyboardEvent } from 'react'
+import { honk } from '@/lib/client/music'
 import { cn } from '@/lib/utils'
 import { MAX_REPLY_CHARS, type PublicMatch } from '@/lib/game/types'
 import type { Voice } from '@/hooks/use-voice'
@@ -52,6 +53,7 @@ export function Courtroom({
   const submit = () => {
     if (busy || micActive) return
     voice.stop()
+    honk()
     onReply(text.trim())
     setText('')
   }
@@ -193,6 +195,7 @@ function VerdictPanel({
   const vote = (forgiven: boolean) => {
     if (stamp !== null || busy) return
     setStamp(forgiven)
+    honk(!forgiven)
     window.setTimeout(() => onVote(forgiven), 1100)
   }
 

@@ -5,7 +5,7 @@ import { useCallback, useEffect, useState } from 'react'
 import useSWR from 'swr'
 import { api, ApiError, postJson } from '@/lib/client/api'
 import type { PublicMatch } from '@/lib/game/types'
-import { setDuck, setTune } from '@/lib/client/music'
+import { honk, setDuck, setTune } from '@/lib/client/music'
 import { useVoice } from '@/hooks/use-voice'
 import { ConsoleFrame } from './console-frame'
 import { Courtroom } from './courtroom'
@@ -160,6 +160,7 @@ export function Game() {
           onError={setError}
           onStart={(useAccusation) => {
             voice.unlock()
+            honk()
             run(() => postJson(`/api/match/${id}/start`, { useAccusation }))
           }}
           onAccuse={(text) => run(() => postJson(`/api/match/${id}/accuse`, { text }))}

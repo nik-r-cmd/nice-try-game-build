@@ -25,28 +25,26 @@ export async function POST(req: Request, ctx: { params: Promise<{ id: string }> 
       const accusation =
         s.turn.opener ? DECKS[s.turn.opener.deckId].openers[s.turn.opener.index] : s.turn.conversation[0]?.text ?? ''
 
-      let outcome: 'forgiven' | 'cooked' | null = null
-      if (isFinal) {
-        const odds = await prismForgivenOdds(
-          s.turn.conversation.map((c) => ({
-            speaker: c.speaker === 'bhonpu' ? 'Bhonpu' : 'Player',
-            text: c.text || '(stayed silent)',
-          })),
-        ).catch((err) => {
-          console.error('[nice-try] lie detector failed:', err)
-          return null
-        })
-        const forgiven = odds !== null && odds >= 0.5
-        s.turn.verdict = { forgiven, odds }
-        outcome = odds === null ? null : forgiven ? 'forgiven' : 'cooked'
-      }
+      // the lie detector and the comeback run side by side, so the player waits less
+      const started = Date.now()
+      const detector = isFinal
+        ? prismForgivenOdds(
+            s.turn.conversation.map((c) => ({
+              speaker: c.speaker === 'bhonpu' ? 'Bhonpu' : 'Player',
+              text: c.text || '(stayed silent)',
+            })),
+          ).catch((err) => {
+            console.error('[nice-try] lie detector failed:', err)
+            return null
+          })
+        : null
 
       const reply = await bhonpuReply({
         lang: s.language,
         playerName: s.players[currentPlayerIndex(s)].name,
         accusation,
         conversation: s.turn.conversation,
-        outcome,
+        isFinal,
       }).catch(async (err) => {
         console.error('[nice-try] comeback failed, using a stock line:', err)
         const stocks = isFinal
@@ -60,7 +58,13 @@ export async function POST(req: Request, ctx: { params: Promise<{ id: string }> 
         const stock = stocks[Math.floor(Math.random() * stocks.length)]
         return { say: await translate(stock, s.language).catch(() => stock), mood: 'angry' as const, anger: 75, roast: null }
       })
+      if (detector) {
+        const odds = await detector
+        s.turn.verdict = { forgiven: odds !== null && odds >= 0.5, odds }
+      }
+      const thought = Date.now()
       const line = await speakNewLine(id, reply.say, reply.mood, reply.anger, s.language)
+      console.log(`[nice-try] timing: comeback ${thought - started}ms, voice ${Date.now() - thought}ms`)
       s.turn.conversation.push({ speaker: 'bhonpu', text: line.text })
       s.turn.lines.push(line)
       if (reply.roast) s.turn.roast = reply.roast
