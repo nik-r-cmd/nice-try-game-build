@@ -21,6 +21,8 @@ A party game for 1 to 8 players. Bhonpu, a petty truck horn, accuses you out lou
 | Dictate | speaking your excuse |
 | Saaras | transcribing lines flagged as wrong |
 | Sarvam Translate | openers in Indian languages |
+| Token Factory | rival attacker in the [voice lab](lab/nicetry/extras.py) |
+| Document AI | reads a photographed bill or label into the [voice lab](lab/nicetry/extras.py) |
 
 Made for the Sarvam Year-End Hackathon, Beta Testers track. Every "That sounded wrong" tap is saved as a lead to verify.
 
