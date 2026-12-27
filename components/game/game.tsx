@@ -11,6 +11,7 @@ import { ConsoleFrame } from './console-frame'
 import { Courtroom } from './courtroom'
 import { Handoff } from './handoff'
 import { Lobby, type LobbySettings } from './lobby'
+import { PixelButton } from './pixel'
 import { Podium } from './podium'
 
 const STORAGE_KEY = 'nice-try-match'
@@ -26,6 +27,7 @@ export function Game() {
   const [error, setError] = useState<string | null>(null)
   const [shake, setShake] = useState(0)
   const voice = useVoice()
+  const [leaving, setLeaving] = useState(false)
 
   useEffect(() => {
     setMatchId(sessionStorage.getItem(STORAGE_KEY))
@@ -84,6 +86,7 @@ export function Game() {
     sessionStorage.removeItem(STORAGE_KEY)
     setMatchId(null)
     setError(null)
+    setLeaving(false)
   }
 
   const id = match?.id
@@ -93,7 +96,10 @@ export function Game() {
   useEffect(() => setDuck(voice.speaking), [voice.speaking])
 
   return (
-    <ConsoleFrame shake={shake}>
+    <ConsoleFrame
+      shake={shake}
+      onHome={matchId ? () => (match?.status === 'finished' || !match ? playAgain() : setLeaving(true)) : undefined}
+    >
       {error && (
         <div role="alert" className="sticky top-0 z-20 flex items-start gap-3 bg-ink px-4 py-3 text-cream">
           <p className="flex-1 text-base leading-relaxed">
@@ -103,6 +109,21 @@ export function Game() {
           <button type="button" onClick={() => setError(null)} aria-label="Dismiss message" className="p-1">
             <X className="size-4" aria-hidden="true" />
           </button>
+        </div>
+      )}
+
+      {leaving && (
+        <div role="alertdialog" aria-labelledby="leave-heading" className="absolute inset-0 z-30 flex flex-col justify-center gap-4 bg-cream px-6">
+          <h2 id="leave-heading" className="text-center font-display text-xl font-bold uppercase text-chilli">
+            Leave the court?
+          </h2>
+          <p className="text-center text-base">This match ends and the scores are gone.</p>
+          <PixelButton size="lg" onClick={() => setLeaving(false)}>
+            Keep playing
+          </PixelButton>
+          <PixelButton variant="cream" onClick={playAgain}>
+            Go home
+          </PixelButton>
         </div>
       )}
 

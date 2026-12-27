@@ -28,12 +28,15 @@ export function Lobby({
   const [language, setLanguage] = useState<Lang>(initial.language)
   const [deckId, setDeckId] = useState<DeckId>(initial.deckId)
 
+  const [step, setStep] = useState<1 | 2>(1)
   const cleaned = names.map((n) => n.trim()).filter(Boolean)
   const duplicate = new Set(cleaned.map((n) => n.toLowerCase())).size !== cleaned.length
   const ready = cleaned.length >= MIN_PLAYERS && !duplicate
 
   return (
-    <div className="flex flex-col gap-6 px-4 py-5">
+    <div className="flex flex-1 flex-col gap-6 px-4 py-5">
+      {step === 1 ? (
+        <>
       <header className="flex flex-col gap-3">
         <div className="flex items-center gap-4">
           <Bhonpu anger={35} mood="happy" size="sm" />
@@ -126,6 +129,10 @@ export function Lobby({
         {duplicate && <p className="text-sm text-chilli">Two people with one name? Suspicious. Make them unique.</p>}
       </section>
 
+        </>
+      ) : (
+        <>
+          <p className="font-display text-xs uppercase">Step 2 of 2</p>
       <fieldset className="flex flex-col gap-3">
         <legend className="mb-3 font-display text-sm font-bold uppercase">Pick the deck</legend>
         <div className="grid grid-cols-2 gap-4">
@@ -153,14 +160,22 @@ export function Lobby({
         </div>
       </fieldset>
 
-      <div className="sticky bottom-0 z-[5] -mx-4 -mb-5 bg-cream px-5 pb-5 pt-3">
+        </>
+      )}
+
+      <div className="sticky bottom-0 z-[5] -mx-4 -mb-5 mt-auto flex gap-4 bg-cream px-5 pb-5 pt-3">
+        {step === 2 && (
+          <PixelButton variant="cream" disabled={busy} onClick={() => setStep(1)}>
+            Back
+          </PixelButton>
+        )}
         <PixelButton
           size="lg"
           disabled={!ready || busy}
-          onClick={() => onStart({ names: cleaned, language, deckId })}
-          className={cn('w-full', ready && !busy && 'motion-safe:animate-pulse')}
+          onClick={() => (step === 1 ? setStep(2) : onStart({ names: cleaned, language, deckId }))}
+          className={cn('flex-1', ready && !busy && 'motion-safe:animate-pulse')}
         >
-          {busy ? 'Summoning Bhonpu...' : 'Open the court'}
+          {step === 1 ? 'Next: pick a deck' : busy ? 'Summoning Bhonpu...' : 'Open the court'}
         </PixelButton>
       </div>
     </div>

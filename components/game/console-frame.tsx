@@ -1,11 +1,11 @@
 'use client'
 
-import { Volume2, VolumeX } from 'lucide-react'
+import { House, Volume2, VolumeX } from 'lucide-react'
 import { useEffect, useState, type ReactNode } from 'react'
 import { setMuted, wakeMusic } from '@/lib/client/music'
 import { cn } from '@/lib/utils'
 
-export function ConsoleFrame({ children, shake }: { children: ReactNode; shake?: number }) {
+export function ConsoleFrame({ children, shake, onHome }: { children: ReactNode; shake?: number; onHome?: () => void }) {
   const [quiet, setQuiet] = useState(false)
 
   useEffect(() => {
@@ -17,7 +17,17 @@ export function ConsoleFrame({ children, shake }: { children: ReactNode; shake?:
     <div className="flex min-h-dvh flex-col items-center justify-center bg-ink sm:p-6">
       <div className="flex h-dvh w-full max-w-md flex-col bg-marigold p-3 sm:h-[min(880px,calc(100dvh-3rem))] sm:p-4 sm:pixel-box">
         <div className="flex items-center justify-between px-1 pb-2">
-          <span className="font-display text-xs font-bold uppercase tracking-widest text-ink">Nice Try</span>
+          {onHome ? (
+            <button
+              type="button"
+              onClick={onHome}
+              className="pixel-box flex items-center gap-1.5 bg-cream px-2 py-1 font-display text-xs font-bold uppercase text-ink"
+            >
+              <House className="size-4" aria-hidden="true" /> Home
+            </button>
+          ) : (
+            <span className="font-display text-xs font-bold uppercase tracking-widest text-ink">Nice Try</span>
+          )}
           <span className="flex items-center gap-1.5 font-display text-[10px] uppercase text-ink">
             <span className="size-2 bg-chilli" aria-hidden="true" />
             Court in session
