@@ -18,7 +18,7 @@ export function HowToPlay({ onClose }: { onClose: () => void }) {
       <h2 id="how-heading" className="text-center font-display text-xl font-bold uppercase text-chilli">
         How to play
       </h2>
-      <p className="text-center text-base leading-relaxed">You are in trouble. Lie, charm or joke your way out.</p>
+      <p className="text-center text-base leading-relaxed">You are in trouble. Lie, charm or joke your way out. Today’s case is one shot; party mode is for friends.</p>
       <ol className="flex flex-col gap-3">
         {STEPS.map(([title, body], i) => (
           <li key={title} className="pixel-box flex gap-3 bg-muted px-3 py-2">

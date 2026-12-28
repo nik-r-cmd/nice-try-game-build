@@ -9,6 +9,7 @@ import { honk, setDuck, setTune } from '@/lib/client/music'
 import { useVoice } from '@/hooks/use-voice'
 import { ConsoleFrame } from './console-frame'
 import { Courtroom } from './courtroom'
+import { DailyVerdict } from './daily-result'
 import { Handoff } from './handoff'
 import { Lobby, type LobbySettings } from './lobby'
 import { PixelButton } from './pixel'
@@ -82,7 +83,7 @@ export function Game() {
 
   const startMatch = async (next: LobbySettings) => {
     voice.unlock()
-    setSettings(next)
+    setSettings({ names: next.daily ? settings.names : next.names, language: next.language, deckId: next.deckId })
     setBusy(true)
     setError(null)
     try {
@@ -99,7 +100,7 @@ export function Game() {
 
   const playAgain = () => {
     voice.stop()
-    if (match) setSettings((s) => ({ ...s, names: match.players.map((p) => p.name) }))
+    if (match && match.daily === null) setSettings((s) => ({ ...s, names: match.players.map((p) => p.name) }))
     sessionStorage.removeItem(STORAGE_KEY)
     setMatchId(null)
     setError(null)
@@ -150,6 +151,8 @@ export function Game() {
         <p className="m-auto animate-blink font-display text-sm uppercase">Loading the courtroom...</p>
       ) : !match ? (
         <Lobby onHelp={() => setGuide(true)} initial={settings} busy={busy} onStart={startMatch} />
+      ) : match.status === 'finished' && match.daily !== null ? (
+        <DailyVerdict match={match} onHome={playAgain} />
       ) : match.status === 'finished' ? (
         <Podium match={match} onPlayAgain={playAgain} />
       ) : match.current.phase === 'handoff' ? (

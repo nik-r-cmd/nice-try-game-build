@@ -42,7 +42,9 @@ export function Handoff({
   return (
     <div className="flex flex-1 flex-col gap-5 px-4 py-5">
       <p className="text-center font-display text-xs uppercase">
-        Round {match.round}/{match.totalRounds} · Turn {match.turnNumber}/{match.totalTurns}
+        {match.daily !== null
+          ? `Today's case #${match.daily} · one excuse only`
+          : `Round ${match.round}/${match.totalRounds} · Turn ${match.turnNumber}/${match.totalTurns}`}
       </p>
 
       <div className="flex flex-col items-center gap-2 text-center">
@@ -72,7 +74,7 @@ export function Handoff({
           <PixelButton size="lg" disabled={busy} onClick={() => onStart(false)}>
             {busy ? 'Bhonpu is warming up...' : solo ? 'Accuse me' : `I'm ${name}. Accuse me.`}
           </PixelButton>
-          {!solo && (
+          {!solo && match.daily === null && (
             <>
           <PixelButton variant="cream" disabled={busy} onClick={() => setAccusing(true)}>
             Accuse {name} first

@@ -6,6 +6,7 @@ import { cn } from '@/lib/utils'
 import { DECK_LABELS, LANGUAGE_LABELS } from '@/lib/game/deck-names'
 import { DECK_IDS, LANGUAGES, MAX_NAME_CHARS, MAX_PLAYERS, MIN_PLAYERS, type DeckId, type Lang } from '@/lib/game/types'
 import { Bhonpu } from './bhonpu'
+import { DailyCard } from './daily-card'
 import { PixelButton } from './pixel'
 import { Avatar, DeckIcon } from './sprites'
 
@@ -13,6 +14,7 @@ export interface LobbySettings {
   names: string[]
   language: Lang
   deckId: DeckId
+  daily?: boolean
 }
 
 export function Lobby({
@@ -30,6 +32,8 @@ export function Lobby({
   const [language, setLanguage] = useState<Lang>(initial.language)
   const [deckId, setDeckId] = useState<DeckId>(initial.deckId)
 
+  // one tap into the daily case, no setup
+  const playDaily = () => onStart({ names: cleaned.slice(0, 1), language, deckId, daily: true })
   const [step, setStep] = useState<1 | 2>(1)
   const cleaned = names.map((n) => n.trim()).filter(Boolean)
   const duplicate = new Set(cleaned.map((n) => n.toLowerCase())).size !== cleaned.length
@@ -57,7 +61,7 @@ export function Lobby({
         <legend className="mb-3 flex items-center gap-2 font-display text-sm font-bold uppercase">
           <Volume2 className="size-4" aria-hidden="true" /> Bhonpu speaks
         </legend>
-        <div className="pixel-box grid grid-cols-4">
+        <div className="pixel-box grid grid-cols-5">
           {LANGUAGES.map((lang) => (
             <label
               key={lang}
@@ -80,9 +84,11 @@ export function Lobby({
         </div>
       </fieldset>
 
+      <DailyCard busy={busy} onPlay={playDaily} />
+
       <section className="flex flex-col gap-3" aria-labelledby="players-heading">
         <h2 id="players-heading" className="font-display text-sm font-bold uppercase">
-          The accused ({cleaned.length}/{MAX_PLAYERS})
+          Party mode ({cleaned.length}/{MAX_PLAYERS})
         </h2>
         <ul className="flex flex-col gap-3">
           {names.map((name, i) => (
@@ -178,7 +184,7 @@ export function Lobby({
           size="lg"
           disabled={!ready || busy}
           onClick={() => (step === 1 ? setStep(2) : onStart({ names: cleaned, language, deckId }))}
-          className={cn('flex-1', ready && !busy && 'motion-safe:animate-pulse')}
+          className="flex-1"
         >
           {step === 1 ? 'Next: pick a deck' : busy ? 'Summoning Bhonpu...' : 'Open the court'}
         </PixelButton>

@@ -226,7 +226,7 @@ function VerdictPanel({
 
       {match.players.length === 1 && verdict && verdict.odds !== null ? (
         <PixelButton size="lg" disabled={busy || !ready} onClick={() => onVote(verdict.forgiven)}>
-          Next case
+          {match.daily !== null ? 'See my result' : 'Next case'}
         </PixelButton>
       ) : (
       <>
