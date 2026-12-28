@@ -1,3 +1,4 @@
+import { todaysOpener } from '@/lib/game/daily'
 import { errorResponse, GameError } from '@/lib/server/errors'
 import { pickOpener, speakDeckOpener, speakNewLine, toPublic, withClaim } from '@/lib/server/match'
 import { consumeTurnSlot } from '@/lib/server/rate-limit'
@@ -16,10 +17,10 @@ export async function POST(req: Request, ctx: { params: Promise<{ id: string }> 
       if (s.status !== 'playing' || s.turn.phase !== 'handoff') throw new GameError('wrong_phase', 409)
       await consumeTurnSlot(visitor.id)
       let line
-      if (useAccusation && s.turn.accusation) {
+      if (useAccusation && s.turn.accusation && !s.daily) {
         line = await speakNewLine(id, s.turn.accusation, 'angry', 90, s.language)
       } else {
-        const opener = pickOpener(s)
+        const opener = s.daily ? todaysOpener(s.daily) : pickOpener(s)
         line = await speakDeckOpener(id, opener.deckId, opener.index, s.language)
         s.turn.opener = opener
         s.usedOpeners.push(`${opener.deckId}:${opener.index}`)

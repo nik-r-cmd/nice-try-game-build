@@ -13,17 +13,19 @@ export async function readJson(req: Request): Promise<Record<string, unknown>> {
 
 export function parseNewMatch(body: Record<string, unknown>) {
   const { names, language, deckId } = body
+  const daily = body.daily === true
   if (!Array.isArray(names)) throw new GameError('invalid')
   const cleaned = names
     .map((n) => (typeof n === 'string' ? n.replace(/[^\p{L}\p{N} ._'-]/gu, '').replace(/\s+/g, ' ').trim().slice(0, MAX_NAME_CHARS) : ''))
     .filter(Boolean)
+  if (daily) cleaned.splice(0, cleaned.length, cleaned[0] ?? 'You')
   const unique = new Set(cleaned.map((n) => n.toLowerCase()))
   if (cleaned.length < MIN_PLAYERS || cleaned.length > MAX_PLAYERS || unique.size !== cleaned.length) {
     throw new GameError('invalid')
   }
   if (typeof language !== 'string' || !(LANGUAGES as readonly string[]).includes(language)) throw new GameError('invalid')
   if (typeof deckId !== 'string' || !(DECK_IDS as readonly string[]).includes(deckId)) throw new GameError('invalid')
-  return { names: cleaned, language: language as Lang, deckId: deckId as DeckId }
+  return { names: cleaned, language: language as Lang, deckId: deckId as DeckId, daily }
 }
 
 export function parseText(value: unknown, maxChars: number, { allowEmpty }: { allowEmpty: boolean }) {

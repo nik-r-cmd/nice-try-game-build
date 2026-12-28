@@ -9,7 +9,7 @@ export async function POST(req: Request) {
     const input = parseNewMatch(await readJson(req))
     const visitor = await getVisitor()
     await consumeMatchSlot(visitor)
-    const { id, state } = await createMatch(visitor.id, input.names, input.language, input.deckId)
+    const { id, state } = await createMatch(visitor.id, input.names, input.language, input.deckId, input.daily)
     return Response.json({ match: toPublic(id, state) })
   } catch (err) {
     return errorResponse(err)

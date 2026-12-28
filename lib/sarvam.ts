@@ -17,6 +17,12 @@ export const LANGUAGE_NAMES: Record<Lang, string> = {
   'hi-IN': 'Hindi',
   'te-IN': 'Telugu',
   'ta-IN': 'Tamil',
+  'bn-IN': 'Bengali',
+  'mr-IN': 'Marathi',
+  'gu-IN': 'Gujarati',
+  'kn-IN': 'Kannada',
+  'pa-IN': 'Punjabi',
+  'od-IN': 'Odia',
 }
 
 function apiKey() {

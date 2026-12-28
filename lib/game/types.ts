@@ -1,4 +1,4 @@
-export const LANGUAGES = ['en-IN', 'hi-IN', 'te-IN', 'ta-IN'] as const
+export const LANGUAGES = ['en-IN', 'hi-IN', 'te-IN', 'ta-IN', 'bn-IN', 'mr-IN', 'gu-IN', 'kn-IN', 'pa-IN', 'od-IN'] as const
 export type Lang = (typeof LANGUAGES)[number]
 
 export const MOODS = ['angry', 'shout', 'whisper', 'sad', 'happy'] as const
@@ -60,6 +60,8 @@ export interface MatchState {
   usedOpeners: string[]
   flaggedLineIds: string[]
   turn: TurnState
+  /** day number when this match is Today's Case */
+  daily?: number
 }
 
 export interface PublicMatch {
@@ -67,6 +69,7 @@ export interface PublicMatch {
   status: MatchState['status']
   language: Lang
   deckId: DeckId
+  daily: number | null
   round: number
   totalRounds: number
   turnNumber: number

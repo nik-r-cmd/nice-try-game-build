@@ -1,9 +1,9 @@
 import { DECKS } from '@/lib/game/decks'
-import { MAX_REPLIES, MAX_REPLY_CHARS } from '@/lib/game/types'
+import { MAX_REPLY_CHARS } from '@/lib/game/types'
 import { prismForgivenOdds, translate } from '@/lib/sarvam'
 import { bhonpuReply } from '@/lib/server/bhonpu'
 import { errorResponse, GameError } from '@/lib/server/errors'
-import { currentPlayerIndex, speakNewLine, toPublic, withClaim } from '@/lib/server/match'
+import { currentPlayerIndex, maxReplies, speakNewLine, toPublic, withClaim } from '@/lib/server/match'
 import { parseText, readJson } from '@/lib/server/validate'
 import { getVisitor } from '@/lib/server/visitor'
 
@@ -17,11 +17,11 @@ export async function POST(req: Request, ctx: { params: Promise<{ id: string }> 
     const visitor = await getVisitor()
     const state = await withClaim(id, visitor.id, async (s) => {
       if (s.status !== 'playing' || s.turn.phase !== 'replying') throw new GameError('wrong_phase', 409)
-      if (s.turn.replies >= MAX_REPLIES) throw new GameError('limit', 429)
+      if (s.turn.replies >= maxReplies(s)) throw new GameError('limit', 429)
 
       s.turn.conversation.push({ speaker: 'player', text })
       s.turn.replies += 1
-      const isFinal = s.turn.replies === MAX_REPLIES
+      const isFinal = s.turn.replies === maxReplies(s)
       const accusation =
         s.turn.opener ? DECKS[s.turn.opener.deckId].openers[s.turn.opener.index] : s.turn.conversation[0]?.text ?? ''
 

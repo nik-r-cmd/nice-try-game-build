@@ -2,6 +2,7 @@ import { randomUUID } from 'node:crypto'
 import { and, eq, sql } from 'drizzle-orm'
 import { db } from '@/lib/db'
 import { lines, matches, ttsCache } from '@/lib/db/schema'
+import { dayNumber } from '@/lib/game/daily'
 import { DECKS } from '@/lib/game/decks'
 import {
   DECK_IDS,
@@ -36,7 +37,11 @@ export function freshTurn(): TurnState {
 }
 
 export function totalTurns(state: MatchState) {
-  return state.players.length * ROUNDS
+  return state.daily ? 1 : state.players.length * ROUNDS
+}
+
+export function maxReplies(state: MatchState) {
+  return state.daily ? 1 : MAX_REPLIES
 }
 
 export function currentPlayerIndex(state: MatchState) {
@@ -60,8 +65,9 @@ export function toPublic(id: string, state: MatchState): PublicMatch {
     status: state.status,
     language: state.language,
     deckId: state.deckId,
-    round: Math.min(currentRound(state), ROUNDS),
-    totalRounds: ROUNDS,
+    daily: state.daily ?? null,
+    round: state.daily ? 1 : Math.min(currentRound(state), ROUNDS),
+    totalRounds: state.daily ? 1 : ROUNDS,
     turnNumber: Math.min(state.turnIndex + 1, totalTurns(state)),
     totalTurns: totalTurns(state),
     players: state.players.map((p) => ({ name: p.name, score: p.score, odds: Math.round(p.oddsTotal * 100) })),
@@ -70,7 +76,7 @@ export function toPublic(id: string, state: MatchState): PublicMatch {
       phase: state.turn.phase,
       hasAccusation: Boolean(state.turn.accusation),
       replies: state.turn.replies,
-      maxReplies: MAX_REPLIES,
+      maxReplies: maxReplies(state),
       conversation: state.turn.conversation,
       lines: state.turn.lines,
       verdict: state.turn.verdict && {
@@ -84,7 +90,7 @@ export function toPublic(id: string, state: MatchState): PublicMatch {
   }
 }
 
-export async function createMatch(visitorId: string, names: string[], language: Lang, deckId: DeckId) {
+export async function createMatch(visitorId: string, names: string[], language: Lang, deckId: DeckId, daily = false) {
   const id = randomUUID()
   const state: MatchState = {
     version: 1,
@@ -97,6 +103,7 @@ export async function createMatch(visitorId: string, names: string[], language: 
     usedOpeners: [],
     flaggedLineIds: [],
     turn: freshTurn(),
+    ...(daily && { daily: dayNumber() }),
   }
   await db.insert(matches).values({ id, visitorId, state })
   return { id, state }

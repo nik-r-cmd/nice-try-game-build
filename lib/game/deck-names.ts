@@ -14,4 +14,10 @@ export const LANGUAGE_LABELS: Record<Lang, string> = {
   'hi-IN': 'हिंदी',
   'te-IN': 'తెలుగు',
   'ta-IN': 'தமிழ்',
+  'bn-IN': 'বাংলা',
+  'mr-IN': 'मराठी',
+  'gu-IN': 'ગુજરાતી',
+  'kn-IN': 'ಕನ್ನಡ',
+  'pa-IN': 'ਪੰਜਾਬੀ',
+  'od-IN': 'ଓଡ଼ିଆ',
 }
