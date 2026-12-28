@@ -10,10 +10,8 @@ const STEPS = [
 export function HowToPlay({ onClose }: { onClose: () => void }) {
   return (
     <div
-      role="dialog"
-      aria-modal="true"
       aria-labelledby="how-heading"
-      className="absolute inset-0 z-30 flex flex-col gap-4 overflow-y-auto bg-cream px-5 py-6"
+      className="flex flex-1 flex-col gap-4 px-5 py-6"
     >
       <h2 id="how-heading" className="text-center font-display text-xl font-bold uppercase text-chilli">
         How to play

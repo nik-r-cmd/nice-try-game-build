@@ -7,6 +7,7 @@ import { api, ApiError, postJson } from '@/lib/client/api'
 import type { PublicMatch } from '@/lib/game/types'
 import { honk, setDuck, setTune } from '@/lib/client/music'
 import { useVoice } from '@/hooks/use-voice'
+import { Bhonpu } from './bhonpu'
 import { ConsoleFrame } from './console-frame'
 import { Courtroom } from './courtroom'
 import { DailyVerdict } from './daily-result'
@@ -26,6 +27,7 @@ export function Game() {
   const [matchId, setMatchId] = useState<string | null>(null)
   const [settings, setSettings] = useState<LobbySettings>(DEFAULT_SETTINGS)
   const [busy, setBusy] = useState(false)
+  const [starting, setStarting] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [shake, setShake] = useState(0)
   const voice = useVoice()
@@ -83,11 +85,17 @@ export function Game() {
 
   const startMatch = async (next: LobbySettings) => {
     voice.unlock()
+    honk()
+    setStarting(true)
     setSettings({ names: next.daily ? settings.names : next.names, language: next.language, deckId: next.deckId })
     setBusy(true)
     setError(null)
     try {
-      const res = await postJson('/api/match', next)
+      let res = await postJson('/api/match', next)
+      // playing alone there is nobody to pass the phone to, so go straight to the accusation
+      if (res.match.players.length === 1) {
+        res = await postJson(`/api/match/${res.match.id}/start`, { useAccusation: false }).catch(() => res)
+      }
       sessionStorage.setItem(STORAGE_KEY, res.match.id)
       setMatchId(res.match.id)
       await mutate(res, { revalidate: false })
@@ -95,6 +103,7 @@ export function Game() {
       setError(err instanceof Error ? err.message : 'My horn choked on that one.')
     } finally {
       setBusy(false)
+      setStarting(false)
     }
   }
 
@@ -130,8 +139,6 @@ export function Game() {
         </div>
       )}
 
-      {guide && <HowToPlay onClose={closeGuide} />}
-
       {leaving && (
         <div role="alertdialog" aria-labelledby="leave-heading" className="absolute inset-0 z-30 flex flex-col justify-center gap-4 bg-cream px-6">
           <h2 id="leave-heading" className="text-center font-display text-xl font-bold uppercase text-chilli">
@@ -147,7 +154,11 @@ export function Game() {
         </div>
       )}
 
-      {matchId && !match ? (
+      {guide ? (
+        <HowToPlay onClose={closeGuide} />
+      ) : starting ? (
+        <Summoning />
+      ) : matchId && !match ? (
         <p className="m-auto animate-blink font-display text-sm uppercase">Loading the courtroom...</p>
       ) : !match ? (
         <Lobby onHelp={() => setGuide(true)} initial={settings} busy={busy} onStart={startMatch} />
@@ -184,5 +195,14 @@ export function Game() {
         />
       )}
     </ConsoleFrame>
+  )
+}
+
+function Summoning() {
+  return (
+    <div className="m-auto flex flex-col items-center gap-6 px-6 text-center" role="status">
+      <Bhonpu anger={75} mood="shout" size="lg" />
+      <p className="font-display text-sm font-bold uppercase">Bhonpu is reading your charges...</p>
+    </div>
   )
 }

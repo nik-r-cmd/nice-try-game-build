@@ -13,6 +13,12 @@ import { PixelButton, PixelHeart, SpeechBubble } from './pixel'
 
 const REPLY_SECONDS = 25
 
+function repeats(a: string, b = '') {
+  const plain = (s: string) => s.toLowerCase().replace(/[^\p{L}\p{N}]/gu, '')
+  const [x, y] = [plain(a), plain(b)]
+  return !!x && !!y && (x.includes(y) || y.includes(x))
+}
+
 export function Courtroom({
   match,
   voice,
@@ -128,7 +134,15 @@ export function Courtroom({
       )}
 
       {voting ? (
-        <VerdictPanel match={match} ready={ready || !voice.speaking} busy={busy} onVote={onVote} />
+        <VerdictPanel
+          match={match}
+          ready={ready || !voice.speaking}
+          busy={busy}
+          onVote={(forgiven) => {
+            voice.stop()
+            onVote(forgiven)
+          }}
+        />
       ) : (
         <div className="mt-auto flex flex-col gap-3">
           <p className="text-center text-sm font-bold" role="status">
@@ -158,8 +172,8 @@ export function Courtroom({
           <p className="-mt-2 text-right text-xs text-muted-foreground">
             {micActive ? 'Fuse paused while you speak' : `${text.length}/${MAX_REPLY_CHARS}`}
           </p>
-          <div className="flex items-center gap-4 pb-2">
-            <div onPointerDownCapture={voice.stop}>
+          <div className="flex items-stretch gap-4 pb-2">
+            <div className="flex" onPointerDownCapture={voice.stop}>
             <MicButton
               matchId={match.id}
               disabled={busy}
@@ -169,7 +183,7 @@ export function Courtroom({
             />
             </div>
             <PixelButton onClick={submit} disabled={busy || micActive} className="flex-1">
-              {busy ? 'Honk pending...' : current.replies + 1 === current.maxReplies ? 'Final excuse' : 'Defend'}
+              {busy ? 'Wait...' : current.replies + 1 === current.maxReplies ? 'Final excuse' : 'Defend'}
             </PixelButton>
           </div>
         </div>
@@ -191,6 +205,7 @@ function VerdictPanel({
 }) {
   const [stamp, setStamp] = useState<boolean | null>(null)
   const verdict = match.current.verdict
+  const line = match.current.lines.at(-1)
 
   const vote = (forgiven: boolean) => {
     if (stamp !== null || busy) return
@@ -216,7 +231,7 @@ function VerdictPanel({
               ? 'Detector broke. You decide'
               : `${verdict.forgiven ? 'Forgiven' : 'Cooked'} · ${verdict.odds}%`}
           </div>
-          {match.current.roast && (
+          {match.current.roast && !repeats(match.current.roast, line?.text) && (
             <p className="animate-pop-in text-pretty text-center text-base italic leading-relaxed">
               {`"${match.current.roast}"`}
             </p>

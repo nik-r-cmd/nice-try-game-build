@@ -34,14 +34,14 @@ export function Lobby({
 
   // one tap into the daily case, no setup
   const playDaily = () => onStart({ names: cleaned.slice(0, 1), language, deckId, daily: true })
-  const [step, setStep] = useState<1 | 2>(1)
+  const [step, setStep] = useState<'home' | 'names' | 'deck'>('home')
   const cleaned = names.map((n) => n.trim()).filter(Boolean)
   const duplicate = new Set(cleaned.map((n) => n.toLowerCase())).size !== cleaned.length
   const ready = cleaned.length >= MIN_PLAYERS && !duplicate
 
   return (
     <div className="flex flex-1 flex-col gap-6 px-4 py-5">
-      {step === 1 ? (
+      {step === 'home' && (
         <>
       <header className="flex flex-col gap-3">
         <div className="flex items-center gap-4">
@@ -52,9 +52,6 @@ export function Lobby({
           {"I'm Bhonpu, the pettiest horn in India. I accuse. You talk your way out. "}
           <span className="font-bold text-teal">FORGIVEN</span> or <span className="font-bold text-chilli">COOKED</span>?
         </p>
-        <button type="button" onClick={onHelp} className="self-start font-display text-xs uppercase underline underline-offset-4">
-          How to play
-        </button>
       </header>
 
       <fieldset className="flex flex-col gap-3">
@@ -86,6 +83,20 @@ export function Lobby({
 
       <DailyCard busy={busy} onPlay={playDaily} />
 
+      <div className="mt-auto flex flex-col gap-5 pb-2">
+        <PixelButton variant="teal" disabled={busy} onClick={() => setStep('names')}>
+          Party mode
+        </PixelButton>
+        <PixelButton variant="cream" onClick={onHelp}>
+          How to play
+        </PixelButton>
+      </div>
+        </>
+      )}
+
+      {step === 'names' && (
+        <>
+          <p className="font-display text-xs uppercase">Step 1 of 2</p>
       <section className="flex flex-col gap-3" aria-labelledby="players-heading">
         <h2 id="players-heading" className="font-display text-sm font-bold uppercase">
           Party mode ({cleaned.length}/{MAX_PLAYERS})
@@ -131,7 +142,7 @@ export function Lobby({
             variant="cream"
             size="sm"
             onClick={() => setNames([...names, ''])}
-            className="mt-1 flex items-center justify-center gap-2 self-start"
+            className="mt-1 self-start"
           >
             <Plus className="size-4" aria-hidden="true" /> Add a friend
           </PixelButton>
@@ -139,9 +150,10 @@ export function Lobby({
         {cleaned.length < 2 && <p className="text-sm text-muted-foreground">Solo works too: the lie detector judges you.</p>}
         {duplicate && <p className="text-sm text-chilli">Two people with one name? Suspicious. Make them unique.</p>}
       </section>
-
         </>
-      ) : (
+      )}
+
+      {step === 'deck' && (
         <>
           <p className="font-display text-xs uppercase">Step 2 of 2</p>
       <fieldset className="flex flex-col gap-3">
@@ -170,25 +182,23 @@ export function Lobby({
           ))}
         </div>
       </fieldset>
-
         </>
       )}
 
-      <div className="sticky bottom-0 z-[5] -mx-4 -mb-5 mt-auto flex gap-4 bg-cream px-5 pb-5 pt-3">
-        {step === 2 && (
-          <PixelButton variant="cream" disabled={busy} onClick={() => setStep(1)}>
+      {step !== 'home' && (
+        <div className="sticky bottom-0 z-[5] -mx-4 -mb-5 mt-auto flex gap-4 bg-cream px-5 pb-5 pt-3">
+          <PixelButton variant="cream" disabled={busy} onClick={() => setStep(step === 'deck' ? 'names' : 'home')}>
             Back
           </PixelButton>
-        )}
-        <PixelButton
-          size="lg"
-          disabled={!ready || busy}
-          onClick={() => (step === 1 ? setStep(2) : onStart({ names: cleaned, language, deckId }))}
-          className="flex-1"
-        >
-          {step === 1 ? 'Next: pick a deck' : busy ? 'Summoning Bhonpu...' : 'Open the court'}
-        </PixelButton>
-      </div>
+          <PixelButton
+            disabled={!ready || busy}
+            onClick={() => (step === 'names' ? setStep('deck') : onStart({ names: cleaned, language, deckId }))}
+            className="flex-1"
+          >
+            {step === 'names' ? 'Pick a deck' : 'Open the court'}
+          </PixelButton>
+        </div>
+      )}
     </div>
   )
 }
