@@ -5,11 +5,11 @@
 @custom-variant dark (&:is(.dark *));
 
 :root {
-  --cream: #f3e4c4;
-  --ink: #1c1712;
-  --marigold: #f4a81d;
-  --chilli: #d42a1f;
-  --teal: #0b7a75;
+  --cream: #fbf3e4;
+  --ink: #17132b;
+  --marigold: #ffc53d;
+  --chilli: #d9246a;
+  --teal: #24306b;
 
   --background: var(--ink);
   --foreground: var(--cream);
@@ -206,7 +206,7 @@
   .scanlines {
     background-image: repeating-linear-gradient(
       to bottom,
-      color-mix(in oklab, var(--ink) 7%, transparent) 0 2px,
+      color-mix(in oklab, var(--ink) 3%, transparent) 0 2px,
       transparent 2px 4px
     );
   }

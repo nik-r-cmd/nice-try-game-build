@@ -132,7 +132,7 @@ function Sprite2D({
 }
 
 const SIZE = { sm: 112, md: 172, lg: 232 }
-const HEX = { ink: '#1b1512', chilli: '#d52b1e', marigold: '#f4a619', cream: '#f6ead0' }
+const HEX = { ink: '#17132b', chilli: '#d9246a', marigold: '#ffc53d', cream: '#fbf3e4' }
 
 type Props = Parameters<typeof Sprite2D>[0]
 
