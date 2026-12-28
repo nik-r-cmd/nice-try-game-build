@@ -70,6 +70,11 @@ export function wakeMusic() {
     out.connect(ctx.destination)
     volume()
     window.setInterval(schedule, 80)
+    // phones keep playing web audio in the background unless we pause it ourselves
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) ctx?.suspend().catch(() => {})
+      else ctx?.resume().catch(() => {})
+    })
   }
   ctx.resume().catch(() => {})
 }
