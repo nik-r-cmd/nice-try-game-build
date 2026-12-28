@@ -95,7 +95,7 @@ export async function translate(input: string, target: Lang) {
   if (target === 'en-IN') return input
   const data = await request<{ translated_text?: string }>(
     '/translate',
-    { json: { input, source_language_code: 'en-IN', target_language_code: target, model: 'mayura:v1' } },
+    { json: { input, source_language_code: 'en-IN', target_language_code: target, model: 'mayura:v1', mode: 'code-mixed' } },
     20_000,
   )
   if (!data.translated_text) throw new SarvamError('/translate', 200, 'no translation returned')

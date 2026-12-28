@@ -198,7 +198,7 @@ export async function speakNewLine(matchId: string, text: string, mood: Mood, an
 }
 
 export async function speakDeckOpener(matchId: string, deckId: DeckId, index: number, lang: Lang) {
-  const cacheKey = `${deckId}:${index}:${lang}`
+  const cacheKey = `${deckId}:${index}:${lang}:casual`
   const [cached] = await db.select().from(ttsCache).where(eq(ttsCache.cacheKey, cacheKey))
   if (cached) {
     return storeLine(matchId, cached.text, 'angry', 85, lang, { audio: cached.audio, requestId: cached.requestId })
