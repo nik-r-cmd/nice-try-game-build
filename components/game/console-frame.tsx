@@ -53,7 +53,7 @@ export function ConsoleFrame({ children, shake, onHome }: { children: ReactNode;
           )}
         >
           <div className="scanlines pointer-events-none absolute inset-0 z-10" aria-hidden="true" />
-          <div className="relative flex min-h-0 flex-1 flex-col overflow-y-auto">{children}</div>
+          <div className="relative flex min-h-0 flex-1 flex-col overflow-y-auto no-scrollbar">{children}</div>
         </main>
         <footer className="px-1 pt-3 text-center text-xs text-ink">Voices are AI-generated. Built with Sarvam.</footer>
       </div>

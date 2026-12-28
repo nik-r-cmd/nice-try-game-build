@@ -195,8 +195,8 @@
   }
   .pixel-btn:disabled {
     cursor: not-allowed;
-    filter: grayscale(0.7);
-    opacity: 0.6;
+    background: var(--muted);
+    color: var(--muted-foreground);
   }
   .pixel-btn:focus-visible {
     outline: 4px solid var(--teal);
@@ -209,6 +209,13 @@
       color-mix(in oklab, var(--ink) 7%, transparent) 0 2px,
       transparent 2px 4px
     );
+  }
+
+  .no-scrollbar {
+    scrollbar-width: none;
+  }
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
   }
 
   .pixelated {

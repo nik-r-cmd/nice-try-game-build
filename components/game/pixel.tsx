@@ -24,9 +24,9 @@ export function PixelButton({
       {...props}
       className={cn(
         'pixel-btn font-display uppercase leading-tight tracking-wide select-none',
-        size === 'sm' && 'px-3 py-2 text-xs',
-        size === 'md' && 'px-4 py-3 text-sm',
-        size === 'lg' && 'px-5 py-4 text-base sm:text-lg',
+        'flex items-center justify-center gap-2 text-sm',
+        // one height for every main button; small ones are for inline extras
+        size === 'sm' ? 'min-h-11 px-3 text-xs' : 'min-h-14 px-4',
         VARIANTS[variant],
         className,
       )}

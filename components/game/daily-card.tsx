@@ -47,7 +47,7 @@ export function DailyCard({ busy, onPlay }: { busy: boolean; onPlay: () => void 
         <>
           <p className="text-base leading-snug">Same accusation for everyone. One excuse. No second chances.</p>
           <PixelButton size="lg" disabled={busy} onClick={onPlay}>
-            {busy ? 'Summoning Bhonpu...' : 'Play today’s case'}
+            {busy ? 'Summoning...' : 'Play today’s case'}
           </PixelButton>
         </>
       )}
