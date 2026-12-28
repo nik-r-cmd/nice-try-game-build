@@ -1,3 +1,7 @@
+'use client'
+
+import { useEffect, useRef, useState } from 'react'
+import { honk } from '@/lib/client/music'
 import { cn } from '@/lib/utils'
 import type { Mood } from '@/lib/game/types'
 import type { MouthOpen } from '@/hooks/use-voice'
@@ -59,7 +63,7 @@ function mouthPx(open: MouthOpen, mood: Mood): { teeth: Px[]; dark: Px[] } {
   return { teeth, dark }
 }
 
-export function Bhonpu({
+function Sprite2D({
   anger = 30,
   mood = 'angry',
   mouth = 0,
@@ -123,6 +127,152 @@ export function Bhonpu({
           </div>
         </div>
       </div>
+    </div>
+  )
+}
+
+const SIZE = { sm: 112, md: 172, lg: 232 }
+const HEX = { ink: '#1b1512', chilli: '#d52b1e', marigold: '#f4a619', cream: '#f6ead0' }
+
+type Props = Parameters<typeof Sprite2D>[0]
+
+/** Bhonpu in 3D: the same pixel horn built from blocks. The flat sprite stays if WebGL is unavailable. */
+export function Bhonpu(props: Props) {
+  const host = useRef<HTMLDivElement>(null)
+  const live = useRef(props)
+  live.current = props
+  const spin = useRef(0)
+  const [ready, setReady] = useState(false)
+  const px = SIZE[props.size ?? 'lg']
+
+  useEffect(() => {
+    let stop = () => {}
+    let cancelled = false
+    import('three')
+      .then((THREE) => {
+        const el = host.current
+        if (cancelled || !el) return
+        const renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true })
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2))
+        renderer.setSize(px, px * 0.9)
+        el.appendChild(renderer.domElement)
+        const scene = new THREE.Scene()
+        const camera = new THREE.PerspectiveCamera(32, 1 / 0.9, 1, 100)
+        camera.position.set(0, 1.5, 40)
+        camera.lookAt(0, -0.5, 0)
+        scene.add(new THREE.AmbientLight(0xffffff, 1.7))
+        const sun = new THREE.DirectionalLight(0xffffff, 1.6)
+        sun.position.set(6, 12, 14)
+        scene.add(sun)
+
+        const horn = new THREE.Group()
+        scene.add(horn)
+        const cube = new THREE.BoxGeometry(0.96, 0.96, 0.96)
+        const material = (color: string) => new THREE.MeshLambertMaterial({ color })
+        const skin = material(HEX.marigold)
+        const ink = material(HEX.ink)
+        const cream = material(HEX.cream)
+        type V = [number, number, number]
+        const place = (parent: InstanceType<typeof THREE.Group>, mat: typeof skin, cells: V[]) => {
+          const mesh = new THREE.InstancedMesh(cube, mat, cells.length)
+          const m = new THREE.Matrix4()
+          cells.forEach(([x, y, z], i) => mesh.setMatrixAt(i, m.makeTranslation(x - 10.5, CY - y, z)))
+          parent.add(mesh)
+        }
+
+        // a hollow horn: each column of the flare profile becomes a ring
+        const shell: V[] = []
+        const lip: V[] = []
+        for (let c = 1; c <= 19; c++) {
+          const h = half(c)
+          for (let dy = -h; dy <= h; dy++) {
+            for (let z = -h; z <= h; z++) {
+              const d = Math.hypot(dy, z)
+              if (d > h + 0.4 || d < h - 1) continue
+              ;(c === 19 || c === 1 ? lip : shell).push([c, CY + dy, z])
+            }
+          }
+        }
+        const stand: V[] = []
+        for (let y = 11; y <= 16; y++) stand.push([3, y, 0], [4, y, 0])
+        for (let x = 1; x <= 7; x++) for (let z = -2; z <= 2; z++) stand.push([x, 17, z])
+        place(horn, skin, shell)
+        place(horn, ink, [...lip, ...stand])
+
+        const face = new THREE.Group()
+        horn.add(face)
+        // features sit just proud of the curved side that faces the player
+        const onSide = ([x, y]: Px, lift = 0): V => {
+          const h = half(x)
+          const dy = Math.min(Math.abs(y - CY), h)
+          return [x, y, Math.round(Math.sqrt(h * h - dy * dy)) + 1 + lift]
+        }
+        let faceKey = ''
+        const drawFace = (mood: Mood, anger: number, mouth: MouthOpen) => {
+          const key = `${mood}:${anger >= 45}:${anger < 50}:${mouth}`
+          if (key === faceKey) return
+          faceKey = key
+          face.children.slice().forEach((child) => {
+            ;(child as InstanceType<typeof THREE.InstancedMesh>).dispose()
+            face.remove(child)
+          })
+          const { teeth, dark } = mouthPx(mouth, mood)
+          const eyes: Px[] = [11, 12, 14, 15].flatMap((x): Px[] => [[x, 8], [x, 9]])
+          place(face, cream, [...eyes, ...teeth].map((p) => onSide(p)))
+          place(face, ink, [...brows(mood, anger), ...dark].map((p) => onSide(p, 0.4)))
+          place(face, ink, ([[12, 9], [15, 9]] as Px[]).map((p) => onSide(p, 0.6)))
+        }
+
+        const red = new THREE.Color(HEX.chilli)
+        const gold = new THREE.Color(HEX.marigold)
+        const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+        let raf = 0
+        const frame = (t: number) => {
+          const { anger = 30, mood = 'angry', mouth = 0, speaking = false } = live.current
+          const a = Math.max(0, Math.min(100, anger)) / 100
+          drawFace(mood, anger, mouth)
+          skin.color.lerpColors(gold, red, a)
+          const s = t / 1000
+          spin.current *= 0.93
+          horn.rotation.y = -0.16 + (calm ? 0 : Math.sin(s * 1.1) * 0.14) + spin.current
+          horn.rotation.z = calm || a < 0.7 ? 0 : Math.sin(s * 45) * 0.02 * a
+          horn.position.y = calm ? 0 : Math.sin(s * (speaking ? 14 : 2.6)) * (speaking ? 0.45 : 0.3)
+          const punch = 1 + mouth * 0.035
+          horn.scale.set(punch, 2 - punch, punch)
+          renderer.render(scene, camera)
+          raf = requestAnimationFrame(frame)
+        }
+        raf = requestAnimationFrame(frame)
+        setReady(true)
+        stop = () => {
+          cancelAnimationFrame(raf)
+          cube.dispose()
+          skin.dispose()
+          ink.dispose()
+          cream.dispose()
+          renderer.dispose()
+          renderer.forceContextLoss()
+          renderer.domElement.remove()
+        }
+      })
+      .catch((err) => console.warn('[nice-try] 3D horn unavailable:', err))
+    return () => {
+      cancelled = true
+      stop()
+    }
+  }, [px])
+
+  return (
+    <div
+      className={cn('flex justify-center', props.className)}
+      aria-hidden="true"
+      onClick={() => {
+        spin.current = Math.PI * 2
+        honk()
+      }}
+    >
+      <div ref={host} />
+      {!ready && <Sprite2D {...props} className={undefined} />}
     </div>
   )
 }
