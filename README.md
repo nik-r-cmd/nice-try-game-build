@@ -4,17 +4,17 @@ A party game for 1 to 8 players. Bhonpu, a petty truck horn, accuses you out lou
 
 **Play it:** https://nice-try-game-build.vercel.app (sound on)
 
-![Lobby, verdict and result screens](docs/screens.png)
+![Home, accusation and Today's Case result](docs/screens.png)
 
 ## How a round goes
-1. Play **Today's Case** (same accusation for everyone, one excuse, a result to share), or add up to 8 names for party mode and pick a deck.
-2. Bhonpu honks and accuses you. A friend can also slip him a secret first.
-3. In party mode you get two replies, by voice or text, on a 25 second fuse. It pauses while you speak.
+1. Pick a language, then play **Today's Case** (same accusation for everyone, one excuse, a result to share) or **Party mode** (up to 8 names and a deck).
+2. Bhonpu honks and accuses you. In party mode, a friend can slip him a secret first.
+3. Reply by voice or text on a 25 second fuse, which pauses while you speak. Party mode gives you two replies, Today's Case one.
 4. A lie detector gives its odds. With friends, the room has the final say.
 
-A How to play card explains this in the game.
+A How to play screen explains this in the game.
 
-Ten languages: English, Hindi, Telugu, Tamil, Bengali, Marathi, Gujarati, Kannada, Punjabi and Odia. Bhonpu is a 3D block horn made with three.js.
+Ten languages: English, Hindi, Telugu, Tamil, Bengali, Marathi, Gujarati, Kannada, Punjabi and Odia. Openers and comebacks are asked for in casual, spoken style. Bhonpu is a 3D block horn made with three.js.
 
 ## Built with Sarvam
 | Product | Job |
