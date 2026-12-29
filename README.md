@@ -20,6 +20,7 @@ Ten languages: English, Hindi, Telugu, Tamil, Bengali, Marathi, Gujarati, Kannad
 | Product | Job |
 |---|---|
 | Sarvam's latest TTS model | Bhonpu's voice and moods |
+| Bulbul v3 | backup voice if the early access model is unavailable |
 | Sarvam 105B | comebacks and accusations |
 | Sarvam Prism | the lie detector |
 | Dictate | speaking your excuse |

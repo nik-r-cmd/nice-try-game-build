@@ -78,17 +78,29 @@ function moodTag(mood: Mood) {
   return typeof tag === 'string' ? tag : ''
 }
 
-export async function textToSpeech(line: string, mood: Mood, lang: Lang) {
-  const tag = moodTag(mood)
-  const text = (tag ? `${tag} ${line}` : line).slice(0, 500)
-  const data = await request<{ audios?: string[]; request_id?: string }>(
-    '/text-to-speech',
-    { json: { text, language_code: lang, model: process.env.SARVAM_TTS_MODEL, speaker: speakerFor(lang) } },
-    45_000,
-  )
+// the released voice model, used when the configured one is unavailable (early access ends with the hackathon)
+const PUBLIC_TTS_MODEL = 'bulbul:v3'
+
+async function synthesise(body: Record<string, unknown>, timeoutMs: number) {
+  const data = await request<{ audios?: string[]; request_id?: string }>('/text-to-speech', { json: body }, timeoutMs)
   const audio = data.audios?.[0]
   if (!audio) throw new SarvamError('/text-to-speech', 200, 'no audio returned')
   return { audio, requestId: data.request_id ?? null }
+}
+
+export async function textToSpeech(line: string, mood: Mood, lang: Lang) {
+  const model = process.env.SARVAM_TTS_MODEL
+  if (model && model !== PUBLIC_TTS_MODEL) {
+    const tag = moodTag(mood)
+    const text = (tag ? `${tag} ${line}` : line).slice(0, 500)
+    try {
+      return await synthesise({ text, language_code: lang, model, speaker: speakerFor(lang) }, 30_000)
+    } catch (err) {
+      console.error('[nice-try] configured voice failed, using the public one:', err)
+    }
+  }
+  // mood tags and voice names above belong to the configured model, so send neither
+  return synthesise({ text: line.slice(0, 500), language_code: lang, model: PUBLIC_TTS_MODEL, speaker: 'shubh' }, 25_000)
 }
 
 export async function translate(input: string, target: Lang) {
