@@ -31,6 +31,8 @@ Ten languages: English, Hindi, Telugu, Tamil, Bengali, Marathi, Gujarati, Kannad
 
 Made for the Sarvam Year-End Hackathon, Beta Testers track. Every "That sounded wrong" tap is saved as a lead to verify.
 
+**[Read the findings](FINDINGS.md)** from testing Sarvam's latest TTS model.
+
 ## Code
 | Folder | What is in it |
 |---|---|
